@@ -1,0 +1,11 @@
+id,workbook,Crops:PLAPOW,Crops:tuEMRTLM,Run:Sowing DOY,Run!B9,Run:water,Run:nitrogen
+base,SSM_nlm_layer,,,,,,
+plapow_2.0,SSM_nlm_layer,2.0,,,,,
+plapow_2.5,SSM_nlm_layer,2.5,,,,,
+tuEMRTLM_650,SSM_nlm_layer,,650,,,,
+sowing_340,SSM_nlm_layer,,,340,,,
+sowing_360,SSM_nlm_layer,,,360,,,
+density_200,SSM_nlm_layer,,,,200,,
+potential,SSM_nlm_layer,,,,,0,0
+irrigated,SSM_nlm_layer,,,,,1,2
+wheat_009,my_nlm_L_wht_009,,,,,,

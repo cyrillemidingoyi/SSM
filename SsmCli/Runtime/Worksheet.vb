@@ -135,6 +135,19 @@ Namespace Vba
             Return value
         End Function
 
+        Public Function WasWritten(row As Integer, column As Integer) As Boolean
+            Return _writtenSet.Contains(Key(row, column))
+        End Function
+
+        ''' <summary>Copy of the cells, without the record of macro writes.</summary>
+        Public Function Clone() As Worksheet
+            Dim copy As New Worksheet(Name, CodeName, MaxRows, MaxColumns)
+            For Each kv In _cells
+                copy._cells(kv.Key) = kv.Value
+            Next
+            Return copy
+        End Function
+
         Public ReadOnly Property IsModified As Boolean
             Get
                 Return _written.Count > 0

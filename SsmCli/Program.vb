@@ -6,6 +6,7 @@ Imports System.Globalization
 Imports System.IO
 Imports System.Text.Json
 Imports System.Text.Json.Nodes
+Imports Ssm.Cli
 Imports Ssm.Vba
 
 ''' <summary>
@@ -22,23 +23,54 @@ Public Module Program
 
 Usage:
   ssm list [--data DIR]
+  ssm params <workbook> [--sheet NAME]
   ssm run <workbook> [options]
+  ssm batch <plan.csv|-> [options]
   ssm --help | --version
 
 <workbook> is a workbook directory produced by pipeline/xls_extract.py
 (manifest.json + sheets/*.csv) or its slug, looked up in the data directory.
 
+Cell references (--set, plan columns):
+  Sheet!A1     a cell; Sheet is a tab name (Crops) or a VBA code name (Sheet5)
+  Sheet:NAME   the value next to the label 'NAME =' or 'NAME:' in column A
+               (Run, Crops, Soils sheets); list them with 'ssm params'
+
 Options for run:
   --macro NAME          macro to run (default: the only macro of the workbook)
-  --out DIR             output workbook directory (default: output/<slug>)
-  --set SHEET!A1=VALUE  set an input cell before running (repeatable);
-                        SHEET is a VBA code name (Sheet1) or a tab name (Run)
+  --out DIR             output directory (default: output/<slug>)
+  --set REF=VALUE       set an input cell before running (repeatable)
+  --vars A,B,...        variables (columns of the daily table) kept in daily.csv
+  --table SHEET[!ROW]   daily table (default: sheet Outputs, header row detected)
+  --no-keys             do not add the Yr/Year/DOY/DAP key columns
+  --no-workbook         do not write the complete workbook, only the tables
   --active-sheet NAME   sheet used by unqualified Range/[A1] references
   --data DIR            data directory (default: $SSM_DATA or data/workbooks)
   --quiet               do not print the summary cells
 
-The output directory is a complete workbook (reusable as input) plus run.json,
-which lists every cell written by the macro."
+  The output directory holds daily.csv (cells written in the daily table),
+  summary.csv (other written cells, with their label), run.json, and unless
+  --no-workbook the complete workbook after the run (manifest.json + sheets/).
+
+Options for batch:
+  --out DIR             output directory (default: output/batch)
+  --vars, --table, --no-keys, --data   as for run
+  --parallel N          simultaneous simulations (default: number of CPUs)
+  --save-workbooks      also write each complete workbook to DIR/workbooks/<id>
+
+  The plan is a CSV file ('-' reads standard input) with the columns id and
+  workbook, an optional column macro, and one column per cell reference;
+  an empty value keeps the workbook value. Example:
+
+    id,workbook,Crops:PLAPOW,Run:Sowing DOY
+    base,SSM_nlm_layer,,
+    p23,SSM_nlm_layer,2.3,
+    late,SSM_nlm_layer,,360
+
+  Outputs: daily.csv and summary.csv with an id column, and status.csv
+  (id, status ok/vba_error/input_error, error_number, message, elapsed_ms).
+
+Exit codes: 0 success, 1 usage or input error, 2 VBA run-time error."
 
     Public Function Main(args As String()) As Integer
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture
@@ -56,12 +88,16 @@ which lists every cell written by the macro."
             Select Case args(0)
                 Case "list"
                     Return List(options)
+                Case "params"
+                    Return Params(options)
                 Case "run"
                     Return Run(options)
+                Case "batch"
+                    Return Batch(options)
                 Case Else
-                    Throw New UsageException($"unknown command '{args(0)}'")
+                    Throw New CliException($"unknown command '{args(0)}'")
             End Select
-        Catch ex As UsageException
+        Catch ex As CliException
             Console.Error.WriteLine($"error: {ex.Message}")
             Console.Error.WriteLine("Run 'ssm --help' for usage.")
             Return ExitUsage
@@ -71,13 +107,6 @@ which lists every cell written by the macro."
         End Try
     End Function
 
-    Private NotInheritable Class UsageException
-        Inherits Exception
-        Public Sub New(message As String)
-            MyBase.New(message)
-        End Sub
-    End Class
-
     Private NotInheritable Class Options
         Public ReadOnly Positional As New List(Of String)()
         Public ReadOnly Sets As New List(Of String)()
@@ -85,6 +114,13 @@ which lists every cell written by the macro."
         Public Out As String
         Public ActiveSheet As String
         Public Data As String
+        Public Sheet As String
+        Public Table As String
+        Public Vars As List(Of String)
+        Public NoKeys As Boolean
+        Public NoWorkbook As Boolean
+        Public SaveWorkbooks As Boolean
+        Public Parallel As Integer = Environment.ProcessorCount
         Public Quiet As Boolean
     End Class
 
@@ -92,7 +128,7 @@ which lists every cell written by the macro."
         Dim o As New Options()
         Dim i = 0
         Dim value = Function(name As String) As String
-                        If i + 1 >= args.Length Then Throw New UsageException($"{name} requires a value")
+                        If i + 1 >= args.Length Then Throw New CliException($"{name} requires a value")
                         i += 1
                         Return args(i)
                     End Function
@@ -103,9 +139,22 @@ which lists every cell written by the macro."
                 Case "--set" : o.Sets.Add(value("--set"))
                 Case "--active-sheet" : o.ActiveSheet = value("--active-sheet")
                 Case "--data" : o.Data = value("--data")
+                Case "--sheet" : o.Sheet = value("--sheet")
+                Case "--table" : o.Table = value("--table")
+                Case "--vars"
+                    o.Vars = value("--vars").Split(","c).Select(Function(v) v.Trim()).Where(Function(v) v.Length > 0).ToList()
+                    If o.Vars.Count = 0 Then Throw New CliException("--vars requires at least one variable")
+                Case "--no-keys" : o.NoKeys = True
+                Case "--no-workbook" : o.NoWorkbook = True
+                Case "--save-workbooks" : o.SaveWorkbooks = True
+                Case "--parallel"
+                    Dim text = value("--parallel")
+                    If Not Integer.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, o.Parallel) OrElse o.Parallel < 1 Then
+                        Throw New CliException($"--parallel expects a positive integer, got '{text}'")
+                    End If
                 Case "--quiet", "-q" : o.Quiet = True
                 Case Else
-                    If args(i).StartsWith("--", StringComparison.Ordinal) Then Throw New UsageException($"unknown option '{args(i)}'")
+                    If args(i).StartsWith("--", StringComparison.Ordinal) Then Throw New CliException($"unknown option '{args(i)}'")
                     o.Positional.Add(args(i))
             End Select
             i += 1
@@ -131,13 +180,29 @@ which lists every cell written by the macro."
     End Function
 
     Private Function ResolveWorkbook(spec As String, o As Options) As String
+        If String.IsNullOrWhiteSpace(spec) Then Throw New CliException("empty workbook")
         If File.Exists(Path.Combine(spec, "manifest.json")) Then Return spec
         Dim candidate = Path.Combine(DataDirectory(o), spec)
         If File.Exists(Path.Combine(candidate, "manifest.json")) Then Return candidate
-        Throw New UsageException($"'{spec}' is neither a workbook directory nor a known slug (data directory: {DataDirectory(o)})")
+        Throw New CliException($"'{spec}' is neither a workbook directory nor a known slug (data directory: {DataDirectory(o)})")
     End Function
 
-    ' ---------------------------------------------------------------------- list
+    Private Function FindMacro(book As Workbook, name As String) As MacroInfo
+        Dim candidates = Converted.MacroRegistry.Macros.Where(Function(m) m.Slug = book.Slug).ToList()
+        If candidates.Count = 0 Then Throw New CliException($"no converted macro for workbook '{book.Slug}'")
+        If name IsNot Nothing Then
+            Dim macro = candidates.FirstOrDefault(Function(m) String.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase) OrElse
+                                                              String.Equals(m.ModuleName & "." & m.Name, name, StringComparison.OrdinalIgnoreCase))
+            If macro Is Nothing Then
+                Throw New CliException($"workbook '{book.Slug}' has no macro '{name}' (available: {String.Join(", ", candidates.Select(Function(m) m.Name))})")
+            End If
+            Return macro
+        End If
+        If candidates.Count = 1 Then Return candidates(0)
+        Throw New CliException($"workbook '{book.Slug}' has several macros, choose one with --macro: {String.Join(", ", candidates.Select(Function(m) m.Name))}")
+    End Function
+
+    ' ---------------------------------------------------------------------- list / params
 
     Private Function List(o As Options) As Integer
         Dim data = DataDirectory(o)
@@ -155,31 +220,33 @@ which lists every cell written by the macro."
         Return ExitOk
     End Function
 
+    ''' <summary>Named parameters as CSV (sheet, name, reference, cell, value).</summary>
+    Private Function Params(o As Options) As Integer
+        If o.Positional.Count <> 1 Then Throw New CliException("params expects exactly one workbook")
+        Dim book = Workbook.Load(ResolveWorkbook(o.Positional(0), o))
+        Dim sheets = If(o.Sheet IsNot Nothing, {CellReferences.FindSheet(book, o.Sheet)}, book.Sheets.ToArray())
+        Console.WriteLine("sheet,name,reference,cell,value")
+        For Each ws In sheets
+            For Each p In CellReferences.NamedParameters(ws)
+                Dim cell = Worksheet.ColumnLetters(p.Column) & p.Row.ToString(CultureInfo.InvariantCulture)
+                Console.WriteLine(Csv.FormatRecord({ws.Name, p.Name, $"{ws.Name}:{p.Name}", $"{ws.Name}!{cell}",
+                                                    OutputFiles.Field(ws.GetCell(p.Row, p.Column))}))
+            Next
+        Next
+        Return ExitOk
+    End Function
+
     ' ---------------------------------------------------------------------- run
 
     Private Function Run(o As Options) As Integer
-        If o.Positional.Count <> 1 Then Throw New UsageException("run expects exactly one workbook")
+        If o.Positional.Count <> 1 Then Throw New CliException("run expects exactly one workbook")
         Dim dir = ResolveWorkbook(o.Positional(0), o)
         Dim book = Workbook.Load(dir)
+        Dim macro = FindMacro(book, o.Macro)
 
-        Dim candidates = Converted.MacroRegistry.Macros.Where(Function(m) m.Slug = book.Slug).ToList()
-        If candidates.Count = 0 Then Throw New UsageException($"no converted macro for workbook '{book.Slug}'")
-        Dim macro As MacroInfo
-        If o.Macro IsNot Nothing Then
-            macro = candidates.FirstOrDefault(Function(m) String.Equals(m.Name, o.Macro, StringComparison.OrdinalIgnoreCase) OrElse
-                                                          String.Equals(m.ModuleName & "." & m.Name, o.Macro, StringComparison.OrdinalIgnoreCase))
-            If macro Is Nothing Then
-                Throw New UsageException($"workbook '{book.Slug}' has no macro '{o.Macro}' (available: {String.Join(", ", candidates.Select(Function(m) m.Name))})")
-            End If
-        ElseIf candidates.Count = 1 Then
-            macro = candidates(0)
-        Else
-            Throw New UsageException($"workbook '{book.Slug}' has several macros, choose one with --macro: {String.Join(", ", candidates.Select(Function(m) m.Name))}")
-        End If
-
-        If o.ActiveSheet IsNot Nothing Then book.ActiveSheet = SheetOrUsage(book, o.ActiveSheet)
+        If o.ActiveSheet IsNot Nothing Then book.ActiveSheet = CellReferences.FindSheet(book, o.ActiveSheet)
         For Each assignment In o.Sets
-            ApplySet(book, assignment)
+            CellReferences.ApplyAssignment(book, assignment)
         Next
 
         Dim outDir = If(o.Out, Path.Combine("output", book.Slug))
@@ -192,7 +259,15 @@ which lists every cell written by the macro."
         End Try
         watch.Stop()
 
-        book.Save(outDir)
+        Dim table = OutputTable.Find(book, o.Table)
+        If table Is Nothing AndAlso o.Vars IsNot Nothing Then
+            Throw New CliException($"workbook '{book.Slug}' has no Outputs sheet; give the daily table with --table SHEET[!ROW]")
+        End If
+        Dim columns = If(table Is Nothing, Nothing, table.Pick(o.Vars, Not o.NoKeys))
+
+        Directory.CreateDirectory(outDir)
+        If Not o.NoWorkbook Then book.Save(outDir)
+        OutputFiles.WriteRunTables(book, table, columns, outDir)
         WriteRunLog(book, macro, dir, o, failure, watch.Elapsed, Path.Combine(outDir, "run.json"))
 
         If failure IsNot Nothing Then
@@ -200,71 +275,65 @@ which lists every cell written by the macro."
             Console.Error.WriteLine($"partial results written to {Path.GetFullPath(outDir)}")
             Return ExitVbaError
         End If
-        If Not o.Quiet Then PrintSummary(book)
+        If Not o.Quiet Then PrintSummary(book, table)
         Console.WriteLine($"{macro}: ok in {watch.Elapsed.TotalMilliseconds:F0} ms -> {Path.GetFullPath(outDir)}")
         Return ExitOk
     End Function
 
-    Private Function SheetOrUsage(book As Workbook, name As String) As Worksheet
-        If Not book.HasSheet(name) Then
-            Throw New UsageException($"unknown sheet '{name}' (sheets: {String.Join(", ", book.Sheets.Select(Function(s) $"{s.CodeName}/{s.Name}"))})")
+    ' ---------------------------------------------------------------------- batch
+
+    Private Function Batch(o As Options) As Integer
+        If o.Positional.Count <> 1 Then Throw New CliException("batch expects exactly one plan file ('-' for standard input)")
+        Dim plan = BatchRunner.ReadPlan(o.Positional(0))
+        Dim outDir = If(o.Out, Path.Combine("output", "batch"))
+        Dim runner As New BatchRunner With {
+            .Variables = o.Vars,
+            .TableSpec = o.Table,
+            .IncludeKeys = Not o.NoKeys,
+            .Parallelism = o.Parallel,
+            .SaveWorkbooks = o.SaveWorkbooks,
+            .ResolveWorkbook = Function(spec) ResolveWorkbook(spec, o),
+            .FindMacro = AddressOf FindMacro
+        }
+        Dim watch = Stopwatch.StartNew()
+        Dim failed = runner.Run(plan, outDir)
+        watch.Stop()
+        Dim message = $"batch: {plan.Count - failed}/{plan.Count} runs ok in {watch.Elapsed.TotalMilliseconds:F0} ms -> {Path.GetFullPath(outDir)}"
+        If failed > 0 Then
+            Console.Error.WriteLine(message)
+            Console.Error.WriteLine($"{failed} run(s) failed, see status.csv")
+            Return ExitVbaError
         End If
-        Return book.Sheet(name)
+        If Not o.Quiet Then Console.WriteLine(message)
+        Return ExitOk
     End Function
 
-    Private Sub ApplySet(book As Workbook, assignment As String)
-        Dim bang = assignment.IndexOf("!"c)
-        Dim eq = assignment.IndexOf("="c)
-        If bang <= 0 OrElse eq < bang Then Throw New UsageException($"--set expects SHEET!A1=VALUE, got '{assignment}'")
-        Dim ws = SheetOrUsage(book, assignment.Substring(0, bang))
-        Dim address = assignment.Substring(bang + 1, eq - bang - 1)
-        Dim rc As (Row As Integer, Column As Integer)
-        Try
-            rc = ws.ParseAddress(address)
-        Catch ex As VbaRuntimeError
-            Throw New UsageException($"--set: invalid cell address '{address}'")
-        End Try
-        ws.StoreCell(rc.Row, rc.Column, Workbook.DecodeCell(assignment.Substring(eq + 1)))
-    End Sub
+    ' ---------------------------------------------------------------------- reporting
 
     Private Function A1(row As Integer, column As Integer) As String
         Return Worksheet.ColumnLetters(column) & row.ToString(CultureInfo.InvariantCulture)
     End Function
 
     ''' <summary>
-    ''' Prints the cells written in the small result areas (typically the
-    ''' summary block of the Run sheet), labelled with the text on their left.
+    ''' Prints the cells written outside the daily table (typically the summary
+    ''' block of the Run sheet), labelled with the text on their left.
     ''' </summary>
-    Private Sub PrintSummary(book As Workbook)
+    Private Sub PrintSummary(book As Workbook, table As OutputTable)
         For Each ws In book.Sheets.Where(Function(s) s.IsModified)
             Dim cells = ws.WrittenCells().ToList()
-            If cells.Count > 80 Then
-                Dim extent = cells.Aggregate((0, 0), Function(acc, c) (Math.Max(acc.Item1, c.Row), Math.Max(acc.Item2, c.Column)))
-                Console.WriteLine($"[{ws.CodeName} '{ws.Name}'] {cells.Count} cells written (up to {A1(extent.Item1, extent.Item2)})")
+            If (table IsNot Nothing AndAlso ws Is table.Sheet) OrElse cells.Count > 80 Then
+                Dim rows = If(table IsNot Nothing AndAlso ws Is table.Sheet, $", {table.DataRows.Count} daily rows", "")
+                Console.WriteLine($"[{ws.CodeName} '{ws.Name}'] {cells.Count} cells written{rows}")
                 Continue For
             End If
             Console.WriteLine($"[{ws.CodeName} '{ws.Name}']")
             For Each c In cells
-                Dim label = ""
-                For col = c.Column - 1 To 1 Step -1
-                    Dim v = ws.GetCell(c.Row, col)
-                    If v.Kind = VbaKind.Text Then
-                        label = v.ToString().Trim()
-                        Exit For
-                    End If
-                    If Not v.IsEmpty Then Exit For
-                Next
                 Dim value = ws.GetCell(c.Row, c.Column)
-                Dim shown = If(value.Kind = VbaKind.Number, value.RawNumberText(), Workbook.EncodeCell(value))
-                Console.WriteLine($"  {A1(c.Row, c.Column),-6} {shown,-22} {label}")
+                Dim shown = If(value.Kind = VbaKind.Number, value.ToDouble().ToString("G10", CultureInfo.InvariantCulture), Workbook.EncodeCell(value))
+                Console.WriteLine($"  {A1(c.Row, c.Column),-6} {shown,-22} {CellReferences.LabelOf(ws, c.Row, c.Column)}")
             Next
         Next
     End Sub
-
-    <Runtime.CompilerServices.Extension>
-    Private Function RawNumberText(value As VbaValue) As String
-        Return value.ToDouble().ToString("G10", CultureInfo.InvariantCulture)
-    End Function
 
     Private Sub WriteRunLog(book As Workbook, macro As MacroInfo, inputDir As String, o As Options,
                             failure As VbaRuntimeError, elapsed As TimeSpan, file As String)

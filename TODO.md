@@ -12,6 +12,15 @@
 - [x] Conversion VBA → VB.NET avec GoSub, Variant et erreurs VBA
   (`pipeline/convert_vba.py`).
 - [x] CLI `ssm list` / `ssm run` avec `--set` et `run.json`.
+- [x] Mode lot `ssm batch` (plan CSV, parallèle, `status.csv`), sortie limitée
+  `--vars`, paramètres nommés `Feuille:NOM` et commande `ssm params`.
+- [x] Plan d'exemple `examples/plan_nlm_layer.csv` et tests du CLI
+  `pipeline/test_cli.py`, lancés par `sync.sh`.
+- [ ] Wrapper R pour CroptimizR (`ssm_wrapper`) sur le modèle du notebook
+  `LowInput/script/optimize_sorghum_millet.ipynb`, avec des observations.
+- [ ] Variables dérivées pour la calibration (dates de stades en jour de
+  l'année, à la manière de `imats` dans STICS) dans `summary.csv` ou le
+  wrapper.
 - [x] Régression cellule par cellule contre Excel (`pipeline/regression.py`).
 - [ ] Ajouter une intégration continue (build + `ssm --help` + régression, qui
   ne demande pas Excel) une fois le dépôt Git créé.

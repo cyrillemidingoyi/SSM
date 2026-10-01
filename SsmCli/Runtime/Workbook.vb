@@ -62,6 +62,24 @@ Namespace Vba
             Return _byCodeName.ContainsKey(nameOrCodeName) OrElse _byName.ContainsKey(nameOrCodeName)
         End Function
 
+        ''' <summary>
+        ''' Independent copy (cells only). Used to run many simulations from a
+        ''' workbook loaded once.
+        ''' </summary>
+        Public Function Clone() As Workbook
+            Dim copy As New Workbook(Directory, _manifest)
+            For Each ws In _sheets
+                Dim c = ws.Clone()
+                copy._sheets.Add(c)
+                copy._files(c) = _files(ws)
+                copy._byName(c.Name) = c
+                Dim byCode As Worksheet = Nothing
+                If _byCodeName.TryGetValue(ws.CodeName, byCode) AndAlso byCode Is ws Then copy._byCodeName(c.CodeName) = c
+                If ws Is ActiveSheet Then copy.ActiveSheet = c
+            Next
+            Return copy
+        End Function
+
         ' ------------------------------------------------------------------ load
 
         Public Shared Function Load(directory As String) As Workbook
