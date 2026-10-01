@@ -19,3 +19,4 @@
 - [ ] Décider du sort de `0 sugarcane.xls` (données sans VBA).
 - [ ] Noms de code des onglets `Sheet1` et `Figures` des classeurs `my_nlm_*`
   déduits de manière ambiguë ; sans effet tant que le code actif n'y accède pas.
+- [ ] calibration
