@@ -145,12 +145,11 @@ exécute chaque macro sur les entrées extraites et compare chaque cellule
 écrite aux valeurs laissées par la dernière exécution Excel, avec une
 tolérance relative de 1e-9.
 
-État actuel : 10 classeurs reproduisent Excel à l'identique. Un classeur a
-des résultats Excel périmés, décrits dans `pipeline/regression_known.json` :
-ses écarts sont affichés sans faire échouer la régression.
+État actuel : les 11 classeurs reproduisent Excel. Les seuls écarts sont au
+dernier chiffre des nombres flottants, avec un écart relatif inférieur à 1e-15.
 
-- `SSM_nlm_layer` : les résultats Excel sont antérieurs à une modification
-  des entrées. Le p-code compilé est identique au source.
-
-Pour lever ces réserves, relancer la macro dans Excel, enregistrer, relancer
-`pipeline/sync.sh`, puis retirer l'entrée de `regression_known.json`.
+Si les résultats Excel d'un classeur deviennent périmés, par exemple après une
+modification des entrées sans relancer la macro, on peut l'inscrire dans
+`pipeline/regression_known.json` avec la raison. Ses écarts sont alors affichés
+sans faire échouer la régression. Retirer l'entrée dès que la macro a été
+relancée dans Excel.

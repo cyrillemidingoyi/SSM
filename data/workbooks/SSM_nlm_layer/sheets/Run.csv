@@ -5,36 +5,36 @@ Contact us: afsoltani@yahoo.com
 MANAGEMENT INPUTS:,,,,,SUMMARY OUTPUTS:
 
 Sowing year:,2005,,,,Phenology:,,Plant N:
-Sowing DOY:,350,,,,Days to emergence:,14,Cum. leaf N(g.m-2):,3.117512319212699
-Sowing density (#.m-2):,300,,,,Days to termin. Leaf growth:,95,Cum. stem N (g.m-2):,3.263072123374822
-,,,,,Days to beg. seed growth:,124,Cum. vegetative N (g.m-2):,6.380584442587521
-water = ,2,See below,,,Days to termin. seed growth:,153,Cum. grain N (g.m-2):,6.713806077394713
-VPDF = ,0.63,Gorgan,,,Days to maturity:,165,Cum. total N (g.m-2):,13.094390519982234
+Sowing DOY:,350,,,,Days to emergence:,14,Cum. leaf N(g.m-2):,2.0185091832257473
+Sowing density (#.m-2):,300,,,,Days to termin. Leaf growth:,95,Cum. stem N (g.m-2):,2.960051237582491
+,,,,,Days to beg. seed growth:,124,Cum. vegetative N (g.m-2):,4.978560420808238
+water = ,2,See below,,,Days to termin. seed growth:,153,Cum. grain N (g.m-2):,5.951652738035286
+VPDF = ,0.63,Gorgan,,,Days to maturity:,166,Cum. total N (g.m-2):,10.930213158843529
 Irrig. threshold: ,0.5
 ,,,,,Growth:,,Soil N:
-,,,,,Maximum LAI:,5.006592819683409,Soil N at sowing(g.m-2):,5.647833333333333
-,,,,,LAI at beg. seed growth:,4.992118999211654,Cum. fertilizer N(g.m-2):,12.2
-nitrogen = ,2,See below,,,Crop mass at beg. Seed growth (g.m-2):,674.6418559223554,Cum N minaralization (g.m-2):,5.299454588645817
+,,,,,Maximum LAI:,3.404481132535595,Soil N at sowing(g.m-2):,5.647833333333333
+,,,,,LAI at beg. seed growth:,3.3903353555528373,Cum. fertilizer N(g.m-2):,12.2
+nitrogen = ,2,See below,,,Crop mass at beg. Seed growth (g.m-2):,584.4842508427794,Cum N minaralization (g.m-2):,5.0654803286632655
 Number of appl. = ,4
-,,,,,Yield:,,Soil N at maturity (g.m-2):,6.03276586454381
-,DAP,Amount ,Frac. Vol.,,Total crop mass (g.m-2):,980.9027605177685,Cum. crop uptake (g.m-2):,13.094390519982234
-,(-),(g/m2),(%),,Grain yield (g.m-2):,447.5870718263143,Cum. N volatilization(g.m-2):,0.892
-1,1,4.1,2,,Harvest index (%):,45.63011644396392,Cum. N leaching (g.m-2):,0.3976972568438609
-2,60,3.5,10,,,,Cum. N denitrification (g.m-2):,2.737945321172056
+,,,,,Yield:,,Soil N at maturity (g.m-2):,7.617153944143871
+,DAP,Amount ,Frac. Vol.,,Total crop mass (g.m-2):,862.591134421157,Cum. crop uptake (g.m-2):,10.930213158843529
+,(-),(g/m2),(%),,Grain yield (g.m-2):,396.7768492023525,Cum. N volatilization(g.m-2):,0.892
+1,1,4.1,2,,Harvest index (%):,45.99825263316787,Cum. N leaching (g.m-2):,0.39678018910369195
+2,60,3.5,10,,,,Cum. N denitrification (g.m-2):,3.0846740526706946
 3,90,2.3,10,,Soil water:
-4,120,2.3,10,,Avail. soil water at sowing (mm): ,138.45
-5,,,,,Cum. rainfall (mm):,302
+4,120,2.3,10,,Avail. soil water at sowing (mm): ,138.45000000000005
+5,,,,,Cum. rainfall (mm):,302.00000000000006
 6,,,,,Cum. irrigation (mm):,0
 7,,,,,Irrigation number:,0
 8
-9,,,,,Avail. soil water at maturity (mm):,47.957252419851756
-10,,,,,Cum. runoff (mm):,62.615385043196596
-* see below for fraction of volatilization,,,,,Cum soil evaporation (mm):,127.60696315210176
-,,,,,Cum. transpiration (mm):,153.36703827536874
-water = 0   for potential production,,,,,Cum. drainage (mm):,48.29298469478569
+9,,,,,Avail. soil water at maturity (mm):,54.04950426995339
+10,,,,,Cum. runoff (mm):,62.58950250624398
+* see below for fraction of volatilization,,,,,Cum soil evaporation (mm):,140.07673970908533
+,,,,,Cum. transpiration (mm):,135.02244599771805
+water = 0   for potential production,,,,,Cum. drainage (mm):,48.19412416767501
 water = 1   for irrigated water-limited conditions
-water = 2   for rainfed water-limited conditions,,,,,Evapotranspiration (mm):,280.9740014274705
-,,,,,E/ET = ,0.454159324526979
+water = 2   for rainfed water-limited conditions,,,,,Evapotranspiration (mm):,275.0991857068034
+,,,,,E/ET = ,0.5091863098031513
 nitrogen = 0   for non-N-limited conditions
 nitrogen = 1   for legumes N-limited conditions
 nitrogen = 2   for non-legumes N-limited conditions

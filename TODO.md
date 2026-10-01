@@ -2,9 +2,8 @@
 
 ## Régression
 
-- [ ] Rafraîchir les résultats Excel de `9 SSM_nlm_layer.xls` : relancer la
-  macro `nlm_L` dans Excel, enregistrer, relancer `pipeline/sync.sh`, puis
-  retirer l'entrée de `pipeline/regression_known.json` si tout correspond.
+- [x] `9 SSM_nlm_layer.xls` : macro `nlm_L` relancée dans Excel, 9387/9387 cellules
+  conformes. La conversion est validée pour l'eau et l'azote du sol multicouche.
 - [x] `5 SSM_srad_from_temp.xls` : cellule `Srad!J17` restaurée dans Excel, 528/528 cellules conformes.
 
 ## Portage
