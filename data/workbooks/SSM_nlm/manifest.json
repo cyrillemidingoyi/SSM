@@ -1,5 +1,6 @@
 {
   "source": "excel/8 SSM_nlm.xls",
+  "sourceDir": "excel",
   "slug": "SSM_nlm",
   "macros": [
     {
@@ -78,5 +79,6 @@
       "cols": 3
     }
   ],
+  "externalWorkbooks": [],
   "warnings": []
 }

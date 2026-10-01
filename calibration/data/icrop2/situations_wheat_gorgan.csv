@@ -1,0 +1,6 @@
+situation,site,year,workbook,Run!B5,Run!B6,Manag!D5,Manag!E5,comment
+wheat_GOL_2010,Gorgan,2010,SSM-iCrop2_2023_2_20,8,1,2010,1,scenario wheat-GOL-irr (Crop row 72 Wheat_Irr) for one year
+wheat_GOL_2011,Gorgan,2011,SSM-iCrop2_2023_2_20,8,1,2011,1,
+wheat_GOL_2012,Gorgan,2012,SSM-iCrop2_2023_2_20,8,1,2012,1,
+wheat_GOL_2013,Gorgan,2013,SSM-iCrop2_2023_2_20,8,1,2013,1,
+wheat_GOL_2014,Gorgan,2014,SSM-iCrop2_2023_2_20,8,1,2014,1,evaluation season

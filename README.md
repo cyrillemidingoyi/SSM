@@ -45,8 +45,36 @@ la main.
 | `SSM_nlm_layer` | `nlm_L` | 9 | idem, sol multicouche |
 | `my_nlm_L_wht_009` | `nlm_L` | variante blé du modèle 9 |  |
 | `my_nlm_Z_wht_009` | `nlm` | variante blé du modèle 8 |  |
+| `SSM-iCrop2_2023_2_20` | `iCrop2` | `SSM-iCrop2/` | SSM-iCrop2 : 10 scénarios cultures × sites, 5 ans chacun |
+| `SSM-iCrop2_2023_2_20_daily` | `iCrop2` | `SSM-iCrop2/` | copie réglée sur 1 scénario × 1 an, pour le journal quotidien |
 
 `0 sugarcane.xls` ne contient pas de VBA et n'est pas porté.
+
+### SSM-iCrop2
+
+SSM-iCrop2 est le successeur des classeurs SSM : un simulateur par lots pour
+de nombreuses cultures et de nombreux sites. La feuille `Run` liste des
+scénarios ; chacun renvoie à une ligne des feuilles `Location`, `Manag`,
+`Soil` et à une colonne de la feuille `Crop`, et est simulé sur plusieurs
+années. Les résultats vont dans `YearlyO`, une ligne par scénario et par
+année, et dans `DailyO`, le journal quotidien, que la macro n'écrit que pour
+un seul scénario sur une seule année (`Run!B6 = 1` et colonne `yrno` de la
+feuille `Manag` à 1).
+
+La météo est lue dans un classeur par station, ouvert par la macro avec
+`Workbooks.Open`. Ces classeurs, dans `excel/SSM-iCrop2/Weather/`, sont
+extraits dans `data/external/SSM-iCrop2/Weather/`. Le programme retrouve
+chaque fichier par son nom, sans tenir compte des majuscules ni du dossier
+écrit dans la colonne E de la feuille `Location` : un chemin
+`D:\SSM-iCrop2\Weather\...` écrit pour une autre machine fonctionne aussi.
+
+```bash
+ssm run SSM-iCrop2_2023_2_20 --vars WTOP,WGRN               # table YearlyO par défaut
+ssm run SSM-iCrop2_2023_2_20 --set 'Run!B6=1' --set 'Run!B5=9'  # un seul scénario
+ssm run SSM-iCrop2_2023_2_20 --table DailyO --set 'Run!B6=1' --set 'Manag!E5=1'  # journal : 1 scénario, 1 an
+```
+
+Une exécution complète, 10 scénarios sur 5 ans, prend environ 0,8 s.
 
 Le déroulement des modèles et l'enchaînement des processus sont décrits dans
 [`docs/SSM_Process_Graph.md`](docs/SSM_Process_Graph.md).
@@ -55,11 +83,14 @@ Le déroulement des modèles et l'enchaînement des processus sont décrits dans
 
 - `excel/` : classeurs d'origine, jamais modifiés par le pipeline.
 - `vba/` : modules VBA extraits, pour relire et comparer le code source.
+- `data/external/` : classeurs ouverts par les macros, comme la météo de
+  SSM-iCrop2, extraits de la même façon.
 - `data/workbooks/<slug>/` : entrées du CLI. Un CSV par feuille, nommé
   d'après l'onglet Excel (`Run.csv`, `Weather.csv`...), et un `manifest.json`
   qui associe onglets, noms de code VBA (`Sheet1`, `Sheet5`...) et macros.
 - `pipeline/` : extraction, conversion, régression, tests du CLI et `sync.sh`.
 - `examples/` : plan d'exemple pour `ssm batch`.
+- `calibration/` : wrapper CroptimizR, notebook et données de calibration.
 - `SsmCli/Runtime/` : émulation du sous-ensemble VBA/Excel utilisé.
 - `SsmCli/Cli/` : références de cellules, tableaux de sortie et mode lot.
 - `SsmCli/Converted/` : code généré et registre des macros.
@@ -69,7 +100,8 @@ Le déroulement des modèles et l'enchaînement des processus sont décrits dans
 - Pour compiler : SDK .NET 9.
 - Pour exécuter : runtime .NET 9, ou rien du tout avec la version autonome
   décrite plus bas.
-- Pour régénérer le portage : Python 3 avec `pipeline/requirements.txt`.
+- Pour régénérer le portage : Python 3 avec `pipeline/requirements.txt`, dont
+  `openpyxl` pour les classeurs météo `.xlsx` de SSM-iCrop2.
   Excel n'est pas nécessaire.
 
 ## Compiler
@@ -197,7 +229,7 @@ indiquer les données :
 ssm list
 ssm params SSM_nlm_layer --sheet Crops
 ssm run SSM_nlm_layer
-ssm run SSM_nlm_layer --set Crops:PLAPOW=2.3 --set Run!B9=250 --vars LAI,WTOP,WGRN
+ssm run SSM_nlm_layer --set Crops:PLAPOW=2.3 --set 'Run!B9=250' --vars LAI,WTOP,WGRN
 ssm batch plan.csv --vars LAI,WGRN --out runs/calib
 ```
 
@@ -217,6 +249,19 @@ ssm batch plan.csv --vars LAI,WGRN --out runs/calib
   feuilles Run, Crops et Soils. `ssm params <workbook>` liste ces noms avec
   leur cellule et leur valeur.
 
+Dans un terminal Bash, une référence qui contient `!` doit être entre
+apostrophes, par exemple `--set 'Run!B9=250'` ou `--table 'Srad!16'` : sinon,
+Bash interprète `!B9` comme un rappel de l'historique et répond
+`event not found`. Les noms avec des espaces demandent aussi des apostrophes :
+`--set 'Run:Sowing DOY=360'`. Dans un fichier de plan, aucune précaution n'est
+nécessaire.
+
+Deux autres façons d'éviter le problème :
+
+- désigner la cellule par son nom plutôt que par son adresse, par exemple
+  `--set 'Run:No of scenarios=1'` au lieu de `--set 'Run!B6=1'` ;
+- désactiver cette fonction de Bash pour la session avec `set +H`.
+
 Les noms sont ceux des étiquettes de la feuille, qui diffèrent parfois des
 variables VBA : par exemple `tuTLGBSG` pour `tuTLMBSG`, `phyl` pour `PHYL`,
 `iDEPORT` pour `DEPORT`. Les tableaux par couche de la feuille Soils se
@@ -229,9 +274,16 @@ désignent par cellule.
   en-têtes du tableau quotidien, la feuille `Outputs` par défaut. Les colonnes
   clés `Yr`, `DOY` et `DAP` sont ajoutées, sauf avec `--no-keys`.
 - `--table FEUILLE[!LIGNE]` désigne un autre tableau quotidien, par exemple
-  `Sheet2` pour `SSM_tu_calc` ou `Srad!16` pour les classeurs de rayonnement.
+  `Sheet2` pour `SSM_tu_calc`, `Srad!16` pour les classeurs de rayonnement ou
+  `DailyO` pour le journal de SSM-iCrop2. Par défaut : `Outputs`, sinon
+  `YearlyO`.
 - `--out` choisit le répertoire de sortie, `output/<slug>` par défaut.
 - `--no-workbook` n'écrit pas le classeur complet.
+
+Si la table demandée avec `--table` reste vide, parce que la macro n'y a rien
+écrit pendant cette exécution, `ssm` enregistre quand même les autres
+résultats, n'écrit pas `daily.csv` et affiche un avertissement. Exemple :
+`--table DailyO` sur SSM-iCrop2 sans régler un seul scénario sur un an.
 
 Le répertoire de sortie contient :
 - `daily.csv` : une ligne par jour simulé, avec uniquement les cellules
@@ -276,6 +328,16 @@ contre environ 85 s en appels `ssm run` séparés.
 Les résultats se lisent dans les mêmes cellules que dans Excel : feuille
 `Outputs` pour le journal quotidien, bloc de synthèse de la feuille `Run`.
 
+## Calibration
+
+Le dossier [`calibration/`](calibration/README.md) relie le CLI à CroptimizR.
+Il contient un wrapper R, des notebooks de calibration pour SSM et
+SSM-iCrop2, des modèles de fichiers pour les situations et les observations,
+et des jeux d'observations synthétiques produits par le modèle pour valider
+la chaîne. Les valeurs calibrées s'exportent en cellules du classeur, en
+options `--set` et en plan pour `ssm batch` : voir la section « Utiliser les
+valeurs calibrées » de son README.
+
 ## Principes de la conversion
 
 - Chaque module devient une classe. Chaque appel de procédure s'exécute dans un
@@ -294,9 +356,14 @@ Les résultats se lisent dans les mêmes cellules que dans Excel : feuille
   défaut, modifiable avec `--active-sheet`.
 - Une écriture de cellule suit Excel : une chaîne numérique devient un nombre,
   une chaîne vide ou `Empty` efface la cellule.
+- `ThisWorkbook`, `ActiveWorkbook`, `Worksheets("Crop")` ou `Worksheets(1)`,
+  `Workbooks.Open`, `Application` et `Cells(r, c).Formula` sont émulés. Une
+  variable affectée par `Set` reçoit le type de l'objet quand il est connu,
+  par exemple `Workbook` pour `Set wb = Workbooks.Open(...)` : l'accès à ses
+  cellules est alors cinq fois plus rapide qu'en liaison tardive.
 - Le convertisseur refuse explicitement toute construction non gérée
-  (`GoTo`, `On Error`, `With`, `Select Case`, variables de module, objets
-  `Application`/`Worksheets`...). Il ne produit pas de code approximatif.
+  (`GoTo`, `On Error`, `With`, `Select Case`, variables de module, `Sheets`,
+  `MsgBox`...). Il ne produit pas de code approximatif.
 
 Limites connues : seuls les modules standards (`.bas`) sont convertis. Les
 fonctions `Area_Circle` des modules de feuille sont inutilisées par les
@@ -334,8 +401,11 @@ exécute chaque macro sur les entrées extraites et compare chaque cellule
 écrite aux valeurs laissées par la dernière exécution Excel, avec une
 tolérance relative de 1e-9.
 
-État actuel : les 11 classeurs reproduisent Excel. Les seuls écarts sont au
+État actuel : les 11 classeurs SSM et le classeur SSM-iCrop2 complet
+(2 805 cellules de `YearlyO`) reproduisent Excel. Les seuls écarts sont au
 dernier chiffre des nombres flottants, avec un écart relatif inférieur à 1e-15.
+La copie journalière de SSM-iCrop2 attend une exécution dans Excel (voir
+`pipeline/regression_known.json`).
 
 Si les résultats Excel d'un classeur deviennent périmés, par exemple après une
 modification des entrées sans relancer la macro, on peut l'inscrire dans

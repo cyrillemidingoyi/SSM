@@ -35,6 +35,8 @@ Cell references (--set, plan columns):
   Sheet!A1     a cell; Sheet is a tab name (Crops) or a VBA code name (Sheet5)
   Sheet:NAME   the value next to the label 'NAME =' or 'NAME:' in column A
                (Run, Crops, Soils sheets); list them with 'ssm params'
+  In Bash, quote references containing '!' or spaces: --set 'Run!B9=250'
+  (unquoted, Bash answers 'event not found').
 
 Options for run:
   --macro NAME          macro to run (default: the only macro of the workbook)
@@ -259,8 +261,14 @@ Exit codes: 0 success, 1 usage or input error, 2 VBA run-time error."
         End Try
         watch.Stop()
 
-        Dim table = OutputTable.Find(book, o.Table)
-        If table Is Nothing AndAlso o.Vars IsNot Nothing Then
+        Dim table As OutputTable = Nothing
+        Try
+            table = OutputTable.Find(book, o.Table)
+        Catch ex As CliException When o.Table IsNot Nothing AndAlso failure Is Nothing
+            ' The simulation ran: keep its results and say why there is no daily.csv.
+            Console.Error.WriteLine($"warning: {ex.Message}; daily.csv not written")
+        End Try
+        If table Is Nothing AndAlso o.Vars IsNot Nothing AndAlso o.Table Is Nothing Then
             Throw New CliException($"workbook '{book.Slug}' has no Outputs sheet; give the daily table with --table SHEET[!ROW]")
         End If
         Dim columns = If(table Is Nothing, Nothing, table.Pick(o.Vars, Not o.NoKeys))

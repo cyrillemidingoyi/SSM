@@ -1,5 +1,6 @@
 {
   "source": "excel/3 SSM_pheno_bd_vz.xls",
+  "sourceDir": "excel",
   "slug": "SSM_pheno_bd_vz",
   "macros": [
     {
@@ -62,5 +63,6 @@
       "cols": 3
     }
   ],
+  "externalWorkbooks": [],
   "warnings": []
 }

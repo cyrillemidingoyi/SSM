@@ -1,0 +1,137 @@
+{
+  "source": "excel/SSM-iCrop2/SSM-iCrop2_2023_2_20_daily.xls",
+  "sourceDir": "excel/SSM-iCrop2",
+  "slug": "SSM-iCrop2_2023_2_20_daily",
+  "macros": [
+    {
+      "module": "Module2",
+      "name": "iCrop2"
+    }
+  ],
+  "activeSheet": "Sheet1",
+  "limits": {
+    "maxRows": 65536,
+    "maxCols": 256
+  },
+  "sheets": [
+    {
+      "name": "Run",
+      "codeName": "Sheet1",
+      "codeNameInferred": false,
+      "file": "sheets/Run.csv",
+      "rows": 17,
+      "cols": 5
+    },
+    {
+      "name": "DailyO",
+      "codeName": "Sheet4",
+      "codeNameInferred": false,
+      "file": "sheets/DailyO.csv",
+      "rows": 331,
+      "cols": 37
+    },
+    {
+      "name": "Figures",
+      "codeName": "Sheet6",
+      "codeNameInferred": true,
+      "file": "sheets/Figures.csv",
+      "rows": 37,
+      "cols": 13
+    },
+    {
+      "name": "YearlyO",
+      "codeName": "Sheet10",
+      "codeNameInferred": false,
+      "file": "sheets/YearlyO.csv",
+      "rows": 2,
+      "cols": 56
+    },
+    {
+      "name": "Location",
+      "codeName": "Sheet2",
+      "codeNameInferred": false,
+      "file": "sheets/Location.csv",
+      "rows": 13,
+      "cols": 16
+    },
+    {
+      "name": "Manag",
+      "codeName": "Sheet8",
+      "codeNameInferred": false,
+      "file": "sheets/Manag.csv",
+      "rows": 14,
+      "cols": 20
+    },
+    {
+      "name": "Soil",
+      "codeName": "Sheet7",
+      "codeNameInferred": false,
+      "file": "sheets/Soil.csv",
+      "rows": 80,
+      "cols": 15
+    },
+    {
+      "name": "Crop",
+      "codeName": "Sheet5",
+      "codeNameInferred": false,
+      "file": "sheets/Crop.csv",
+      "rows": 101,
+      "cols": 51
+    },
+    {
+      "name": "DOY",
+      "codeName": "Sheet9",
+      "codeNameInferred": false,
+      "file": "sheets/DOY.csv",
+      "rows": 67,
+      "cols": 28
+    },
+    {
+      "name": "Help",
+      "codeName": "Sheet3",
+      "codeNameInferred": false,
+      "file": "sheets/Help.csv",
+      "rows": 286,
+      "cols": 3
+    }
+  ],
+  "externalWorkbooks": [
+    {
+      "file": "Weather/AGHTOGHE.xls",
+      "dir": "../../external/SSM-iCrop2/Weather/AGHTOGHE"
+    },
+    {
+      "file": "Weather/EAZ_Tabriz_40706.xlsx",
+      "dir": "../../external/SSM-iCrop2/Weather/EAZ_Tabriz_40706"
+    },
+    {
+      "file": "Weather/GOL_HashemAbad_99241.xlsx",
+      "dir": "../../external/SSM-iCrop2/Weather/GOL_HashemAbad_99241"
+    },
+    {
+      "file": "Weather/HAM_Hamdan(Airport)_40768.xlsx",
+      "dir": "../../external/SSM-iCrop2/Weather/HAM_Hamdan(Airport)_40768"
+    },
+    {
+      "file": "Weather/KER_Kerman_40841.xlsx",
+      "dir": "../../external/SSM-iCrop2/Weather/KER_Kerman_40841"
+    },
+    {
+      "file": "Weather/MAZ_KIASAR_40760.xlsx",
+      "dir": "../../external/SSM-iCrop2/Weather/MAZ_KIASAR_40760"
+    },
+    {
+      "file": "Weather/MAZ_gharakhil_40737.xlsx",
+      "dir": "../../external/SSM-iCrop2/Weather/MAZ_gharakhil_40737"
+    },
+    {
+      "file": "Weather/SEM_Garmsar_40758.xlsx",
+      "dir": "../../external/SSM-iCrop2/Weather/SEM_Garmsar_40758"
+    },
+    {
+      "file": "Weather/SIS_Zabol_40829.xlsx",
+      "dir": "../../external/SSM-iCrop2/Weather/SIS_Zabol_40829"
+    }
+  ],
+  "warnings": []
+}

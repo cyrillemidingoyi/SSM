@@ -16,11 +16,18 @@
   `--vars`, paramètres nommés `Feuille:NOM` et commande `ssm params`.
 - [x] Plan d'exemple `examples/plan_nlm_layer.csv` et tests du CLI
   `pipeline/test_cli.py`, lancés par `sync.sh`.
-- [ ] Wrapper R pour CroptimizR (`ssm_wrapper`) sur le modèle du notebook
-  `LowInput/script/optimize_sorghum_millet.ipynb`, avec des observations.
-- [ ] Variables dérivées pour la calibration (dates de stades en jour de
-  l'année, à la manière de `imats` dans STICS) dans `summary.csv` ou le
-  wrapper.
+- [x] Wrapper R pour CroptimizR (`calibration/R/ssm_wrapper.R`), notebook
+  `calibration/calibrate_ssm.ipynb`, modèles de fichiers et observations
+  synthétiques. Les stades sont des variables dérivées (`DTEMR`...`DTMAT`).
+- [ ] Remplacer les observations synthétiques par des mesures réelles
+  (`calibration/templates/`).
+- [x] Calibration en plusieurs étapes par processus avec sélection de
+  candidats (`calibration/calibrate_ssm_multistep.ipynb`).
+- [x] Comparaison avec `run_protocol_agmip`
+  (`calibration/compare_multistep_agmip.ipynb`).
+- [ ] Mesurer la stabilité de la sélection des candidats : relancer les deux
+  procédures avec plusieurs graines et compter la fréquence de chaque
+  décision.
 - [x] Régression cellule par cellule contre Excel (`pipeline/regression.py`).
 - [ ] Ajouter une intégration continue (build + `ssm --help` + régression, qui
   ne demande pas Excel) une fois le dépôt Git créé.
@@ -28,3 +35,30 @@
 - [ ] Noms de code des onglets `Sheet1` et `Figures` des classeurs `my_nlm_*`
   déduits de manière ambiguë ; sans effet tant que le code actif n'y accède pas.
 - [ ] calibration
+
+## SSM-iCrop2
+
+- [x] Extraction des classeurs en sous-dossier et des classeurs météo
+  (`.xls`, `.xlsx`) dans `data/external/`.
+- [x] Traduction de `ThisWorkbook`, `Worksheets(...)`, `Workbooks.Open`,
+  `Set`, `Application`, `.Formula` ; typage des variables objet.
+- [x] Régression du classeur complet : 2 805 cellules de `YearlyO` identiques.
+- [x] Copie `SSM-iCrop2_2023_2_20_daily.xls` (1 scénario, 1 an) : 12 357
+  cellules identiques, journal `DailyO` compris.
+- [x] Calibration : wrapper R adapté (table `DailyO`, dates depuis
+  `Pyear`/`DOY`/`DAP`, paramètres par ligne de la feuille `Crop`), notebook
+  `calibration/calibrate_icrop2_multistep.ipynb` et observations synthétiques.
+- [x] Protocole AgMIP sur SSM-iCrop2 et comparaison
+  (`calibration/calibrate_icrop2_agmip.ipynb`).
+- [x] Calibration de plusieurs variétés sur plusieurs sites
+  (`calibration/calibrate_icrop2_multicultivar.ipynb`) : paramètres variétaux
+  par variété, paramètres d'espèce communs, sélection variété par variété.
+- [x] Export des valeurs calibrées (`ssm_write_calibrated` : cellules,
+  options `--set`, plan pour `ssm batch`).
+- [ ] Réduire le coût fixe par évaluation (environ 0,4 s : démarrage et
+  relecture de la météo à chaque appel), par exemple avec un mode serveur du
+  CLI qui garde les classeurs en mémoire entre deux évaluations.
+- [ ] Protocole AgMIP pour plusieurs variétés et sites, et comparaison.
+- [ ] SSM-iCrop2N (version azote) : même méthode.
+- [ ] Graphe des processus de SSM-iCrop2 dans `docs/`.
+

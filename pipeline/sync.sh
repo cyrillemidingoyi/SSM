@@ -19,13 +19,19 @@ if ! "$PY" -c "import olefile, oletools, xlrd" 2>/dev/null; then
   echo "  python3 -m venv .venv && .venv/bin/pip install -r pipeline/requirements.txt" >&2
   exit 1
 fi
-echo "== 1/5 extract VBA modules and worksheets"
+echo "== 1/6 extract VBA modules and worksheets"
 "$PY" pipeline/xls_extract.py
-echo "== 2/5 convert VBA -> VB.NET"
+echo "== 2/6 convert VBA -> VB.NET"
 "$PY" pipeline/convert_vba.py
-echo "== 3/5 build"
+echo "== 3/6 build"
 dotnet build SsmCli/SsmCli.vbproj -c Release --nologo -v q
-echo "== 4/5 regression against the Excel results"
+echo "== 4/6 regression against the Excel results"
 "$PY" pipeline/regression.py --no-build
-echo "== 5/5 CLI tests"
+echo "== 5/6 CLI tests"
 "$PY" pipeline/test_cli.py --no-build
+echo "== 6/6 R wrapper tests"
+if command -v Rscript >/dev/null && Rscript -e 'quit(status = !requireNamespace("CroptimizR", quietly = TRUE))' >/dev/null 2>&1; then
+  Rscript calibration/tests/test_ssm_wrapper.R
+else
+  echo "skipped: Rscript with CroptimizR not available"
+fi

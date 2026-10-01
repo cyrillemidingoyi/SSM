@@ -1,5 +1,6 @@
 {
   "source": "excel/1 SSM_tu_calc.xls",
+  "sourceDir": "excel",
   "slug": "SSM_tu_calc",
   "macros": [
     {
@@ -38,5 +39,6 @@
       "cols": 13
     }
   ],
+  "externalWorkbooks": [],
   "warnings": []
 }

@@ -1,0 +1,17 @@
+SSM-iCrop2: a simplified model for large-scale prediction of all field and hort crops.
+"A. Soltani, GUASNR, May 2016 to February 2023."
+
+
+First Scenario Row = ,8
+No of scenarios = ,10
+Scenario ,LocRowNo,MangRowNo,SoilRowNo,CropColNo
+wheat-GOL-irr,5,5,64,72
+chickpea-EAZ-rfd,6,6,16,21
+potato-HAM-irr,7,7,67,49
+maizeF-KER-irr,8,8,69,26
+alfalfa-SIS-irr,9,9,70,5
+rice-MAZ-irr,10,10,48,52
+grape-SEM-irr,11,11,67,33
+orange-MAZ-irr,12,12,58,22
+peach-gorgan,5,13,64,44
+pasture-normal-gol,13,14,19,98

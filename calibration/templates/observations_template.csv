@@ -1,0 +1,8 @@
+"situation","site","year","date","variable","value","unit","sd","comment"
+"Gorgan_2004","Gorgan","2004","2005-01-10","LAI",0.00320137,"m2/m2","","sampling date of the measurement"
+"Gorgan_2004","Gorgan","2004","2005-01-24","LAI",0.101956,"m2/m2","","sampling date of the measurement"
+"Gorgan_2004","Gorgan","2004","2005-01-10","WTOP",1.04114,"g/m2","","sampling date of the measurement"
+"Gorgan_2004","Gorgan","2004","2005-01-24","WTOP",3.16631,"g/m2","","sampling date of the measurement"
+"Gorgan_2004","Gorgan","2004","2005-04-20","DTBSG",125,"days after sowing","","stage: days after sowing, dated on the observed stage"
+"Gorgan_2004","Gorgan","2004","2005-06-01","DTMAT",167,"days after sowing","","stage: days after sowing, dated on the observed stage"
+"Gorgan_2004","Gorgan","2004","2005-06-02","WGRN",273.109,"g/m2","","grain yield at harvest (dry matter)"

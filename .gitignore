@@ -14,3 +14,6 @@ __pycache__/
 
 # Excel lock files
 ~$*
+
+# Calibration outputs
+calibration/results/

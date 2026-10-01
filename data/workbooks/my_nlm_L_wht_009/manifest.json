@@ -1,5 +1,6 @@
 {
   "source": "excel/my_nlm_L_wht_009.xls",
+  "sourceDir": "excel",
   "slug": "my_nlm_L_wht_009",
   "macros": [
     {
@@ -86,6 +87,7 @@
       "cols": 3
     }
   ],
+  "externalWorkbooks": [],
   "warnings": [
     "code name of sheet 'Sheet1' inferred as Sheet6 (ambiguous)",
     "code name of sheet 'Figures' inferred as Sheet8 (ambiguous)"

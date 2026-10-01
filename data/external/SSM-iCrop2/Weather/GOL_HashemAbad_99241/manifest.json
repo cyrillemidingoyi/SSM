@@ -1,0 +1,31 @@
+{
+  "source": "excel/SSM-iCrop2/Weather/GOL_HashemAbad_99241.xlsx",
+  "slug": "GOL_HashemAbad_99241",
+  "external": true,
+  "sourceSize": 1252630,
+  "sourceMtime": 1619348250,
+  "macros": [],
+  "activeSheet": "gorgan",
+  "limits": {
+    "maxRows": 1048576,
+    "maxCols": 16384
+  },
+  "sheets": [
+    {
+      "name": "gorgan",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/gorgan.csv",
+      "rows": 13969,
+      "cols": 7
+    },
+    {
+      "name": "sheet1",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/sheet1.csv",
+      "rows": 11253,
+      "cols": 9
+    }
+  ]
+}

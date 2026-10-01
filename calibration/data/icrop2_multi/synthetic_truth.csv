@@ -1,0 +1,9 @@
+"cultivar","crop_row","parameter","type","default","true"
+"Wheat_Irr",72,"tuHAR","cultivar",2400,2250
+"Wheat_Irr",72,"frBSG","cultivar",0.675,0.63
+"Wheat_Irr",72,"LAIMX","cultivar",6.5,6
+"Wheat_Irr",72,"IRUE","species",2.2,2
+"Wheat_Rfd_mild",77,"tuHAR","cultivar",2400,2500
+"Wheat_Rfd_mild",77,"frBSG","cultivar",0.675,0.675
+"Wheat_Rfd_mild",77,"LAIMX","cultivar",5.5,5
+"Wheat_Rfd_mild",77,"IRUE","species",2.2,2

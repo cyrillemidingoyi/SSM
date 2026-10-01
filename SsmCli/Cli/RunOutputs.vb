@@ -65,15 +65,16 @@ Namespace Cli
                 End If
             End If
             If sheetName Is Nothing Then
-                If Not book.HasSheet("Outputs") Then Return Nothing
-                sheetName = "Outputs"
+                ' Outputs: SSM workbooks; YearlyO: SSM-iCrop2 (one row per scenario and year).
+                sheetName = DefaultTables.FirstOrDefault(Function(name) book.HasSheet(name))
+                If sheetName Is Nothing Then Return Nothing
             End If
             Dim ws = CellReferences.FindSheet(book, sheetName)
             If headerRow = 0 Then
                 Dim written = ws.WrittenCells().ToList()
                 If written.Count = 0 Then
                     If spec Is Nothing Then Return Nothing
-                    Throw New CliException($"the run wrote nothing in sheet {ws.Name}; give the header row with --table {ws.Name}!ROW")
+                    Throw New CliException($"the macro wrote nothing in sheet {ws.Name} during this run (check the inputs that enable this output, or give the header row with --table {ws.Name}!ROW)")
                 End If
                 Dim textRows = written.Where(Function(c) ws.GetCell(c.Row, c.Column).Kind = VbaKind.Text).Select(Function(c) c.Row).ToList()
                 headerRow = If(textRows.Count > 0, textRows.Min(), Math.Max(1, written.Min(Function(c) c.Row) - 1))
@@ -81,8 +82,11 @@ Namespace Cli
             Return New OutputTable(ws, headerRow)
         End Function
 
+        ''' <summary>Daily table used when --table is not given, first one present.</summary>
+        Public Shared ReadOnly DefaultTables As String() = {"Outputs", "YearlyO"}
+
         ''' <summary>Key columns added in front of the selected variables.</summary>
-        Public Shared ReadOnly KeyNames As String() = {"Yr", "Year", "DOY", "DAP"}
+        Public Shared ReadOnly KeyNames As String() = {"sName", "Yr", "Year", "Pyear", "DOY", "Pdoy", "DAP"}
 
         ''' <summary>Columns for <paramref name="variables"/> (all when Nothing), keys first.</summary>
         Public Function Pick(variables As IReadOnlyList(Of String), includeKeys As Boolean) As List(Of (Name As String, Column As Integer))

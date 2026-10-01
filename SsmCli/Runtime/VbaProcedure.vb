@@ -34,10 +34,37 @@ Namespace Vba
             VbaBook = book
         End Sub
 
+        ''' <summary>ActiveSheet: active sheet of the active workbook.</summary>
         Protected ReadOnly Property VbaActiveSheet As Worksheet
             Get
-                If VbaBook.ActiveSheet Is Nothing Then Throw New VbaRuntimeError(91, "Object variable not set (no active sheet)")
-                Return VbaBook.ActiveSheet
+                Dim book = VbaActiveWorkbook
+                If book.ActiveSheet Is Nothing Then Throw New VbaRuntimeError(91, "Object variable not set (no active sheet)")
+                Return book.ActiveSheet
+            End Get
+        End Property
+
+        Protected ReadOnly Property VbaThisWorkbook As Workbook
+            Get
+                Return VbaBook
+            End Get
+        End Property
+
+        ''' <summary>ActiveWorkbook: changes when the macro opens another workbook.</summary>
+        Protected ReadOnly Property VbaActiveWorkbook As Workbook
+            Get
+                Return VbaBook.Session.ActiveWorkbook
+            End Get
+        End Property
+
+        Protected ReadOnly Property VbaApplication As VbaApplication
+            Get
+                Return VbaBook.Session.Application
+            End Get
+        End Property
+
+        Protected ReadOnly Property VbaWorkbooks As VbaWorkbooks
+            Get
+                Return VbaBook.Session.Workbooks
             End Get
         End Property
 

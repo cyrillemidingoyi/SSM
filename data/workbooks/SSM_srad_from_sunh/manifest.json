@@ -1,5 +1,6 @@
 {
   "source": "excel/4 SSM_srad_from_sunh.xls",
+  "sourceDir": "excel",
   "slug": "SSM_srad_from_sunh",
   "macros": [
     {
@@ -30,5 +31,6 @@
       "cols": 5
     }
   ],
+  "externalWorkbooks": [],
   "warnings": []
 }

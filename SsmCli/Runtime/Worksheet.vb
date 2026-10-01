@@ -68,6 +68,41 @@ Namespace Vba
             End Set
         End Property
 
+        ''' <summary>
+        ''' Cells(r, c).Formula. The extracted cells hold values only: the formula
+        ''' of a constant is its text, as in Excel.
+        ''' </summary>
+        Public Property CellsFormula(row As VbaValue, column As VbaValue) As VbaValue
+            Get
+                Return AsFormula(Cells(row, column))
+            End Get
+            Set(value As VbaValue)
+                Cells(row, column) = value
+            End Set
+        End Property
+
+        Public Property RangeFormula(address As VbaValue) As VbaValue
+            Get
+                Return AsFormula(Range(address))
+            End Get
+            Set(value As VbaValue)
+                Range(address) = value
+            End Set
+        End Property
+
+        Private Shared Function AsFormula(value As VbaValue) As VbaValue
+            Select Case value.Kind
+                Case VbaKind.Empty
+                    Return VbaValue.FromText("")
+                Case VbaKind.Boolean
+                    Return VbaValue.FromText(If(value.ToBoolean(), "TRUE", "FALSE"))
+                Case VbaKind.Error
+                    Return VbaValue.FromText(value.RawText)
+                Case Else
+                    Return VbaValue.FromText(value.ToString())
+            End Select
+        End Function
+
         Public Function ParseAddress(address As String) As (Row As Integer, Column As Integer)
             Dim m = AddressPattern.Match(address.Trim())
             If Not m.Success Then

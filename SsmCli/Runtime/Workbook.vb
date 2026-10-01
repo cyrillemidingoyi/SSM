@@ -24,6 +24,8 @@ Namespace Vba
         Private ReadOnly _sheets As New List(Of Worksheet)()
         Private ReadOnly _files As New Dictionary(Of Worksheet, String)()
         Private ReadOnly _manifest As JsonObject
+        Private _externals As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+        Private _session As VbaSession
 
         Public ReadOnly Property Directory As String
         Public ReadOnly Property Slug As String
@@ -41,6 +43,61 @@ Namespace Vba
         Public ReadOnly Property Sheets As IReadOnlyList(Of Worksheet)
             Get
                 Return _sheets
+            End Get
+        End Property
+
+        ''' <summary>File name (as opened by Workbooks.Open) -> extracted workbook directory.</summary>
+        Public ReadOnly Property ExternalWorkbooks As IReadOnlyDictionary(Of String, String)
+            Get
+                Return _externals
+            End Get
+        End Property
+
+        ''' <summary>The Excel session of the macro running on this workbook.</summary>
+        Public ReadOnly Property Session As VbaSession
+            Get
+                If _session Is Nothing Then _session = New VbaSession(Me)
+                Return _session
+            End Get
+        End Property
+
+        Friend Sub AttachSession(session As VbaSession)
+            _session = session
+        End Sub
+
+        ' ------------------------------------------------------------------ Excel object model
+
+        ''' <summary>Worksheets("Crop") or Worksheets(1): tab name (case-insensitive) or position.</summary>
+        Public Function Worksheets(index As VbaValue) As Worksheet
+            If index.Kind = VbaKind.Text Then Return Worksheets(index.ToString())
+            Return Worksheets(index.ToInt32())
+        End Function
+
+        Public Function Worksheets(name As String) As Worksheet
+            Dim ws As Worksheet = Nothing
+            If _byName.TryGetValue(name, ws) Then Return ws
+            Throw VbaRuntimeError.SubscriptOutOfRange()
+        End Function
+
+        Public Function Worksheets(index As Integer) As Worksheet
+            If index < 1 OrElse index > _sheets.Count Then Throw VbaRuntimeError.SubscriptOutOfRange()
+            Return _sheets(index - 1)
+        End Function
+
+        Public Sub Close(Optional saveChanges As Object = Nothing)
+            Session.Closed(Me)
+        End Sub
+
+        Public ReadOnly Property Name As String
+            Get
+                Dim source = _manifest("source")?.GetValue(Of String)()
+                Return If(source Is Nothing, Slug, System.IO.Path.GetFileName(source))
+            End Get
+        End Property
+
+        Public ReadOnly Property Path As String
+            Get
+                Return Directory
             End Get
         End Property
 
@@ -68,6 +125,7 @@ Namespace Vba
         ''' </summary>
         Public Function Clone() As Workbook
             Dim copy As New Workbook(Directory, _manifest)
+            copy._externals = _externals
             For Each ws In _sheets
                 Dim c = ws.Clone()
                 copy._sheets.Add(c)
@@ -83,7 +141,7 @@ Namespace Vba
         ' ------------------------------------------------------------------ load
 
         Public Shared Function Load(directory As String) As Workbook
-            Dim manifestPath = Path.Combine(directory, "manifest.json")
+            Dim manifestPath = System.IO.Path.Combine(directory, "manifest.json")
             If Not File.Exists(manifestPath) Then
                 Throw New FileNotFoundException($"No manifest.json in {directory}", manifestPath)
             End If
@@ -99,12 +157,21 @@ Namespace Vba
                 Dim codeName = node("codeName")?.GetValue(Of String)()
                 Dim file = node("file").GetValue(Of String)()
                 Dim ws As New Worksheet(name, If(codeName, name), maxRows, maxCols)
-                ReadGrid(ws, Path.Combine(directory, file))
+                ReadGrid(ws, System.IO.Path.Combine(directory, file))
                 book._sheets.Add(ws)
                 book._files(ws) = file
                 If codeName IsNot Nothing Then book._byCodeName(codeName) = ws
                 book._byName(name) = ws
             Next
+
+            Dim externals = manifest("externalWorkbooks")
+            If externals IsNot Nothing Then
+                For Each node In externals.AsArray()
+                    Dim file = node("file").GetValue(Of String)().Replace("\"c, "/"c)
+                    Dim target = System.IO.Path.GetFullPath(System.IO.Path.Combine(directory, node("dir").GetValue(Of String)()))
+                    book._externals(System.IO.Path.GetFileName(file)) = target
+                Next
+            End If
 
             Dim active = manifest("activeSheet")?.GetValue(Of String)()
             book.ActiveSheet = If(active IsNot Nothing AndAlso book.HasSheet(active), book.Sheet(active), book._sheets.FirstOrDefault())
@@ -166,13 +233,21 @@ Namespace Vba
         Public Sub Save(outputDirectory As String)
             System.IO.Directory.CreateDirectory(outputDirectory)
             For Each ws In _sheets
-                Dim target = Path.Combine(outputDirectory, _files(ws))
-                System.IO.Directory.CreateDirectory(Path.GetDirectoryName(target))
+                Dim target = System.IO.Path.Combine(outputDirectory, _files(ws))
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(target))
                 WriteGrid(ws, target)
             Next
             Dim manifest = _manifest.DeepClone().AsObject()
             If ActiveSheet IsNot Nothing Then manifest("activeSheet") = ActiveSheet.CodeName
-            File.WriteAllText(Path.Combine(outputDirectory, "manifest.json"),
+            If _externals.Count > 0 Then
+                ' absolute paths, so that the saved workbook still finds its external workbooks
+                Dim list As New JsonArray()
+                For Each kv In _externals
+                    list.Add(New JsonObject From {{"file", kv.Key}, {"dir", kv.Value}})
+                Next
+                manifest("externalWorkbooks") = list
+            End If
+            File.WriteAllText(System.IO.Path.Combine(outputDirectory, "manifest.json"),
                               manifest.ToJsonString(New JsonSerializerOptions With {.WriteIndented = True}) & vbLf)
         End Sub
 

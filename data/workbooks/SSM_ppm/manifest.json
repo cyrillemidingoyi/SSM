@@ -1,5 +1,6 @@
 {
   "source": "excel/6 SSM_ppm.xls",
+  "sourceDir": "excel",
   "slug": "SSM_ppm",
   "macros": [
     {
@@ -70,5 +71,6 @@
       "cols": 3
     }
   ],
+  "externalWorkbooks": [],
   "warnings": []
 }

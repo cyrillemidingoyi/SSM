@@ -194,6 +194,27 @@ class CliTest(unittest.TestCase):
         summary = read_csv(self.out("tu") / "summary.csv")
         self.assertEqual(summary[0]["label"], "CTT, time-step = 24 h")
 
+    # ------------------------------------------------------------------ SSM-iCrop2 (external weather workbooks)
+
+    def test_icrop2_scenarios_and_weather_files(self):
+        self.assertOk(ssm("run", "SSM-iCrop2_2023_2_20", "--vars", "WGRN", "--out", str(self.out("a")),
+                          "--no-workbook", "--quiet"))
+        rows = read_csv(self.out("a") / "daily.csv")   # default table: YearlyO
+        self.assertEqual(list(rows[0]), ["sName", "Pyear", "Pdoy", "WGRN"])
+        self.assertEqual(len(rows), 50)                 # 10 scenarios x 5 years
+        self.assertEqual(len({r["sName"] for r in rows}), 10)
+
+    def test_icrop2_weather_file_looked_up_by_name(self):
+        # Any folder works, the file is found by name (case-insensitive) among the extracted ones.
+        ok = ssm("run", "SSM-iCrop2_2023_2_20", "--set", r"Location!E5=C:\elsewhere\gol_hashemabad_99241.XLSX",
+                 "--set", "Run!B6=1", "--out", str(self.out("a")), "--no-workbook", "--quiet")
+        self.assertOk(ok)
+        missing = ssm("run", "SSM-iCrop2_2023_2_20", "--set", r"Location!E5=D:\Weather\nope.xlsx",
+                      "--set", "Run!B6=1", "--out", str(self.out("b")), "--no-workbook", "--quiet")
+        self.assertEqual(missing.returncode, 2)
+        self.assertIn("1004", missing.stderr)
+        self.assertIn("nope.xlsx", missing.stderr)
+
 
 def read_csv_from_row(path: Path, header_row: int) -> list[dict[str, str]]:
     with open(path, newline="", encoding="utf-8") as fh:

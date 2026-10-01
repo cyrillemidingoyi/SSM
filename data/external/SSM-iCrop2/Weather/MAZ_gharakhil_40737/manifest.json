@@ -1,0 +1,23 @@
+{
+  "source": "excel/SSM-iCrop2/Weather/MAZ_gharakhil_40737.xlsx",
+  "slug": "MAZ_gharakhil_40737",
+  "external": true,
+  "sourceSize": 400193,
+  "sourceMtime": 1520762288,
+  "macros": [],
+  "activeSheet": "Sheet1",
+  "limits": {
+    "maxRows": 1048576,
+    "maxCols": 16384
+  },
+  "sheets": [
+    {
+      "name": "Sheet1",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Sheet1.csv",
+      "rows": 12064,
+      "cols": 6
+    }
+  ]
+}

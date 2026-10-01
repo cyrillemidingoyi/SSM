@@ -1,0 +1,4 @@
+"situation","site","year","workbook","Run:Sowing year","Run:Sowing DOY","Run!B9","Run:water","Run:nitrogen","comment"
+"SiteA_2021","SiteA",2021,"SSM_nlm_layer",2021,320,300,2,2,"rainfed, workbook weather must cover the season"
+"SiteA_2022","SiteA",2022,"SSM_nlm_layer",2022,335,300,2,2,""
+"SiteB_2022","SiteB",2022,"path/to/SiteB_workbook",2022,330,250,1,2,"own workbook copy with the weather and soil of site B"

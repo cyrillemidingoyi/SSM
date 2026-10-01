@@ -1,0 +1,23 @@
+{
+  "source": "excel/SSM-iCrop2/Weather/SEM_Garmsar_40758.xlsx",
+  "slug": "SEM_Garmsar_40758",
+  "external": true,
+  "sourceSize": 370917,
+  "sourceMtime": 1492252076,
+  "macros": [],
+  "activeSheet": "Sheet1",
+  "limits": {
+    "maxRows": 1048576,
+    "maxCols": 16384
+  },
+  "sheets": [
+    {
+      "name": "Sheet1",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Sheet1.csv",
+      "rows": 11333,
+      "cols": 6
+    }
+  ]
+}

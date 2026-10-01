@@ -18,6 +18,10 @@ Conversion scheme
 * ``SheetN.[A1]`` / ``SheetN.Range(...)`` / ``SheetN.Cells(r, c)`` keep their
   syntax; ``SheetN`` resolves to the worksheet with that VBA code name, and
   unqualified ``[A1]``/``Range``/``Cells`` resolve to the active sheet.
+* ``ThisWorkbook``, ``ActiveWorkbook``, ``Worksheets("Name")``/``Worksheets(1)``,
+  ``Workbooks.Open`` and ``Application`` map to the runtime session objects;
+  ``Set x = ...`` assigns an object variable (declared ``As Object``), and
+  ``.Cells(r, c).Formula`` becomes ``.CellsFormula(r, c)``.
 
 Only the VBA subset used by the SSM workbooks is supported; anything else stops
 the conversion with an explicit message rather than producing wrong code.
@@ -56,11 +60,20 @@ VBA_BUILTINS = {k.lower() for k in "Sin Cos Tan Atn Sqr Exp Log Abs Sgn Int Fix"
 
 # Excel/VBA objects the runtime does not emulate.
 UNSUPPORTED_OBJECTS = {k.lower() for k in """
-    Application ActiveSheet ActiveCell ActiveWorkbook ThisWorkbook Worksheets Sheets Selection
-    MsgBox InputBox Debug
+    ActiveCell Sheets Selection MsgBox InputBox Debug
 """.split()}
 
-UNSUPPORTED_STATEMENTS = {"goto", "on", "with", "set", "const", "static", "select", "resume", "null"}
+# Excel objects provided by the runtime (VbaProcedure members).
+OBJECT_MAP = {
+    "application": "VbaApplication",
+    "thisworkbook": "VbaThisWorkbook",
+    "activeworkbook": "VbaActiveWorkbook",
+    "activesheet": "VbaActiveSheet",
+    "workbooks": "VbaWorkbooks",
+    "worksheets": "VbaActiveWorkbook.Worksheets",
+}
+
+UNSUPPORTED_STATEMENTS = {"goto", "on", "with", "const", "static", "select", "resume", "null"}
 
 VBNET_KEYWORDS = {k.lower() for k in """
     AddHandler AddressOf Alias And AndAlso As Boolean ByRef Byte ByVal Call Case Catch CBool
@@ -78,7 +91,8 @@ VBNET_KEYWORDS = {k.lower() for k in """
 """.split()}
 
 # Members of the runtime base classes that converted names must not hide.
-RESERVED_MEMBERS = {k.lower() for k in "VbaBook VbaActiveSheet VbaSheet VbaOwner VbaExecute Book".split()}
+RESERVED_MEMBERS = {k.lower() for k in """VbaBook VbaActiveSheet VbaSheet VbaOwner VbaExecute Book
+    VbaThisWorkbook VbaActiveWorkbook VbaApplication VbaWorkbooks""".split()}
 
 PROC_RE = re.compile(r"^\s*(?:(Public|Private|Friend)\s+)?(?:(Static)\s+)?(Sub|Function)\s+(\w+)\s*\((.*)\)\s*(?:As\s+\w+)?\s*(?:'.*)?$", re.I)
 END_PROC_RE = re.compile(r"^\s*End\s+(Sub|Function)\b", re.I)
@@ -204,6 +218,8 @@ class ProcedureConverter:
         self.labels = {b.label.lower(): b.label for b in proc.blocks if b.label}
         self.variables: dict[str, str] = {}   # lower -> first spelling
         self.arrays: set[str] = set()
+        self.objects: set[str] = set()   # variables assigned with Set
+        self.object_types: dict[str, set[str]] = {}   # inferred runtime type of each Set
         self.sheets_used: dict[str, str] = {}
         self.warnings: list[str] = []
         self.needs_exit = False
@@ -246,6 +262,12 @@ class ProcedureConverter:
 
     def _collect(self, toks: list[Token], no: int) -> None:
         first = toks[0].text.lower() if toks else ""
+        for i, t in enumerate(toks[:-2]):
+            if t.text.lower() == "set" and toks[i + 1].kind == "id" and toks[i + 2].text == "=" \
+                    and (i == 0 or toks[i - 1].text in (":", "Then", "Else")):
+                name = toks[i + 1].text.lower()
+                self.objects.add(name)
+                self.object_types.setdefault(name, set()).add(self._object_type(toks[i + 3:]))
         for i, t in enumerate(toks):
             if t.kind != "id":
                 continue
@@ -257,7 +279,7 @@ class ProcedureConverter:
                 if low not in self.labels:
                     raise ConversionError(f"{self.where}:{no}: GoSub to unknown label {t.text}")
                 continue
-            if low in VBA_KEYWORDS or low in VBA_BUILTINS or low in ("range", "cells"):
+            if low in VBA_KEYWORDS or low in VBA_BUILTINS or low in ("range", "cells") or low in OBJECT_MAP:
                 continue
             if low in self.sheet_names or re.fullmatch(r"sheet\d+", low):
                 self.sheets_used.setdefault(low, self.sheet_names.get(low, t.text))
@@ -270,6 +292,32 @@ class ProcedureConverter:
             if first in ("redim", "dim") and i + 1 < len(toks) and toks[i + 1].text == "(":
                 if self._at_declaration_level(toks, i):
                     self.arrays.add(low)
+
+    def _object_type(self, rhs: list[Token]) -> str:
+        """Runtime type of the object assigned by `Set x = <rhs>` (Object when unknown).
+
+        Typing the variable lets VB.NET bind its members at compile time, which
+        is much faster than late binding (weather reads of SSM-iCrop2).
+        """
+        words = [t.text.lower() for t in rhs if t.kind in ("id", "op")]
+        if not words:
+            return "Object"
+        if words == ["nothing"]:
+            return "Nothing"
+        members = words.count(".")
+        if words[:3] == ["workbooks", ".", "open"] and members == 1:
+            return "Workbook"
+        if words in (["thisworkbook"], ["activeworkbook"]):
+            return "Workbook"
+        if members == 0 and (words[0] in ("worksheets", "activesheet") or words[0] in self.sheet_names):
+            return "Worksheet"
+        return "Object"
+
+    def _declared_type(self, low: str) -> str:
+        if low not in self.objects:
+            return "VbaValue"
+        types = self.object_types.get(low, {"Object"}) - {"Nothing"}
+        return types.pop() if len(types) == 1 else "Object"
 
     @staticmethod
     def _at_declaration_level(toks: list[Token], i: int) -> bool:
@@ -288,6 +336,8 @@ class ProcedureConverter:
         sig = [t for t in tokens if t.kind not in ("ws", "comment")]
         if sig and sig[0].text.lower() == "dim":
             return self._emit_dim(tokens)
+        tokens = self._rewrite_formula(tokens)
+        tokens = self._add_call_parentheses(tokens)
         out: list[str] = []
         prev_sig: Token | None = None
         skip_ws_after_gosub = False
@@ -325,6 +375,46 @@ class ProcedureConverter:
         return "".join(out).rstrip()
 
     @staticmethod
+    def _rewrite_formula(tokens: list[Token]) -> list[Token]:
+        """X.Cells(r, c).Formula -> X.CellsFormula(r, c) (same for Range)."""
+        out = list(tokens)
+        i = 0
+        while i < len(out):
+            t = out[i]
+            if t.kind == "id" and t.text.lower() == "formula" and i >= 2 and out[i - 1].text == "." \
+                    and out[i - 2].text == ")":
+                depth, j = 0, i - 2
+                while j >= 0:
+                    if out[j].text == ")":
+                        depth += 1
+                    elif out[j].text == "(":
+                        depth -= 1
+                        if depth == 0:
+                            break
+                    j -= 1
+                if j > 0 and out[j - 1].kind == "id" and out[j - 1].text.lower() in ("cells", "range"):
+                    out[j - 1] = Token("id", out[j - 1].text + "Formula")
+                    del out[i - 1:i + 1]
+                    i -= 1
+                    continue
+            i += 1
+        return out
+
+    def _add_call_parentheses(self, tokens: list[Token]) -> list[Token]:
+        """`obj.Method arg` (VBA call without parentheses) -> `obj.Method(arg)`."""
+        sig = [k for k, t in enumerate(tokens) if t.kind not in ("ws", "comment")]
+        if len(sig) < 4:
+            return tokens
+        a, b, c, d = (tokens[k] for k in sig[:4])
+        if not (a.kind == "id" and a.text.lower() in self.objects and b.text == "." and c.kind == "id"
+                and d.text not in ("(", "=", ".", ":")):
+            return tokens
+        end = next((k for k, t in enumerate(tokens) if t.kind == "comment"), len(tokens))
+        while end > 0 and tokens[end - 1].kind == "ws":
+            end -= 1
+        return tokens[:sig[2] + 1] + [Token("op", "(")] + tokens[sig[3]:end] + [Token("op", ")")] + tokens[end:]
+
+    @staticmethod
     def _only_ws_or_comment_after(tokens: list[Token], i: int) -> bool:
         return all(t.kind in ("ws", "comment") or t.text == ":" for t in tokens[i + 1:])
 
@@ -341,6 +431,15 @@ class ProcedureConverter:
             return t.text
         if low == "gosub":
             return ""
+        if low == "set":
+            nxt = self._next_sig(tokens, i)
+            if nxt is not None and nxt.kind == "id":
+                j = tokens.index(nxt, i + 1)
+                for k in range(i + 1, j):
+                    tokens[k] = Token("ws", "")
+                return ""
+        if low in OBJECT_MAP and low not in self.variables:
+            return OBJECT_MAP[low]
         if prev_sig is not None and prev_sig.text.lower() == "gosub":
             return self.label_methods[low] + "()"
         if low == "exit":
@@ -424,7 +523,8 @@ class ProcedureConverter:
             suffix = "()" if low in self.arrays else ""
             scope = "Public" if (low in {q.lower() for q in p.params} or
                                  (p.kind == "Function" and low == p.name.lower())) else "Private"
-            out.append(f"{ind}    {scope} {vb_ident(name)}{suffix} As VbaValue")
+            vtype = self._declared_type(low)
+            out.append(f"{ind}    {scope} {vb_ident(name)}{suffix} As {vtype}")
         out += ["", f"{ind}    Public Sub New(owner As {module_class})",
                 f"{ind}        MyBase.New(owner.Book)",
                 f"{ind}        VbaOwner = owner",
@@ -588,7 +688,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"      warning: {w}")
             for m in macros:
                 registry.append((slug, bas.stem, m, ns, cls))
-            print(f"ok    {bas.relative_to(ROOT)} -> {target.relative_to(ROOT)} macros={macros}")
+            print(f"ok    {_rel(bas)} -> {_rel(target)} macros={macros}")
 
     lines = [
         "' <auto-generated> by pipeline/convert_vba.py -- do not edit.",
@@ -609,8 +709,15 @@ def main(argv: list[str] | None = None) -> int:
     lines.append(",\n".join(entries))
     lines += ["        }", "", "    End Module", "", "End Namespace", ""]
     (args.out / "MacroRegistry.vb").write_text("\n".join(lines), encoding="utf-8")
-    print(f"registry: {len(registry)} macro(s) -> {(args.out / 'MacroRegistry.vb').relative_to(ROOT)}")
+    print(f"registry: {len(registry)} macro(s) -> {_rel(args.out / 'MacroRegistry.vb')}")
     return 1 if failures else 0
+
+
+def _rel(path: Path) -> str:
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(path)
 
 
 def code_text_any(text: str) -> bool:
