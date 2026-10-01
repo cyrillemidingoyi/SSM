@@ -29,11 +29,17 @@ Namespace Vba
         Private ReadOnly _kind As VbaKind
         Private ReadOnly _number As Double
         Private ReadOnly _text As String
+        ' True for a number written in the code (a literal such as 0 or 1.5),
+        ' which VBA does not hold in a Variant: comparing it with a string
+        ' converts the string to a number (error 13 if it is not numeric),
+        ' whereas a Variant number compares lower than any string.
+        Private ReadOnly _literal As Boolean
 
-        Private Sub New(kind As VbaKind, number As Double, text As String)
+        Private Sub New(kind As VbaKind, number As Double, text As String, Optional literal As Boolean = False)
             _kind = kind
             _number = number
             _text = text
+            _literal = literal
         End Sub
 
         Public Shared ReadOnly Property Empty As VbaValue
@@ -159,16 +165,19 @@ Namespace Vba
 
         ' ------------------------------------------------------------------ conversions
 
+        ' Numbers converted from Double/Integer/Long come from the code (literals,
+        ' constants), not from Variant variables: they are marked as literals.
         Public Shared Widening Operator CType(value As Double) As VbaValue
-            Return FromNumber(value)
+            If Double.IsNaN(value) OrElse Double.IsInfinity(value) Then Throw VbaRuntimeError.Overflow()
+            Return New VbaValue(VbaKind.Number, value, Nothing, literal:=True)
         End Operator
 
         Public Shared Widening Operator CType(value As Integer) As VbaValue
-            Return New VbaValue(VbaKind.Number, value, Nothing)
+            Return New VbaValue(VbaKind.Number, value, Nothing, literal:=True)
         End Operator
 
         Public Shared Widening Operator CType(value As Long) As VbaValue
-            Return New VbaValue(VbaKind.Number, value, Nothing)
+            Return New VbaValue(VbaKind.Number, value, Nothing, literal:=True)
         End Operator
 
         Public Shared Widening Operator CType(value As String) As VbaValue
@@ -326,6 +335,10 @@ Namespace Vba
             Dim aText = a._kind = VbaKind.Text
             Dim bText = b._kind = VbaKind.Text
             If aText AndAlso bText Then Return Math.Sign(String.CompareOrdinal(a._text, b._text))
+            ' A string against a number written in the code: numeric comparison,
+            ' error 13 when the string is not a number (VBA comparison rules).
+            If aText AndAlso b._literal Then Return a.ToDouble().CompareTo(b._number)
+            If bText AndAlso a._literal Then Return a._number.CompareTo(b.ToDouble())
             If aText AndAlso b._kind = VbaKind.Empty Then Return Math.Sign(String.CompareOrdinal(a._text, ""))
             If bText AndAlso a._kind = VbaKind.Empty Then Return Math.Sign(String.CompareOrdinal("", b._text))
             If aText Then Return 1   ' a number is always less than a string

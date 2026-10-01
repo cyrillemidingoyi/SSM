@@ -60,5 +60,9 @@
   CLI qui garde les classeurs en mémoire entre deux évaluations.
 - [ ] Protocole AgMIP pour plusieurs variétés et sites, et comparaison.
 - [ ] SSM-iCrop2N (version azote) : même méthode.
-- [ ] Graphe des processus de SSM-iCrop2 dans `docs/`.
+- [x] Documentation scientifique et graphes des processus de SSM-iCrop2
+  (`docs/SSM-iCrop2_Process_Graph.md`), avec comparaison à SSM.
+- [ ] Faire valider par l'auteur les anomalies de `docs/SSM-iCrop2_issues.md`
+  (8 points, dont 2 qui changent les résultats et 1 qui arrête la
+  simulation), puis corriger le VBA du classeur et relancer `pipeline/sync.sh`.
 

@@ -77,7 +77,12 @@ ssm run SSM-iCrop2_2023_2_20 --table DailyO --set 'Run!B6=1' --set 'Manag!E5=1' 
 Une exécution complète, 10 scénarios sur 5 ans, prend environ 0,8 s.
 
 Le déroulement des modèles et l'enchaînement des processus sont décrits dans
-[`docs/SSM_Process_Graph.md`](docs/SSM_Process_Graph.md).
+[`docs/SSM_Process_Graph.md`](docs/SSM_Process_Graph.md) pour les classeurs
+SSM, et dans [`docs/SSM-iCrop2_Process_Graph.md`](docs/SSM-iCrop2_Process_Graph.md)
+pour SSM-iCrop2, avec une comparaison des deux modèles. Les anomalies
+relevées dans le code VBA de SSM-iCrop2 sont décrites, avec une démonstration
+et une correction proposée, dans
+[`docs/SSM-iCrop2_issues.md`](docs/SSM-iCrop2_issues.md).
 
 ## Organisation
 
@@ -238,7 +243,9 @@ ssm batch plan.csv --vars LAI,WGRN --out runs/calib
   trouvé en remontant depuis le répertoire courant.
 - Codes de sortie : `0` succès, `1` erreur d'utilisation ou d'entrée, `2`
   erreur d'exécution VBA. En cas d'erreur VBA, les résultats partiels sont
-  écrits, comme dans Excel.
+  écrits, comme dans Excel. Avec la variable `SSM_DEBUG=1`, `ssm run`
+  affiche aussi la pile d'appels : elle donne la ligne du code traduit
+  (`SsmCli/Converted/<slug>/Module2.vb`) où l'erreur s'est produite.
 
 ### Désigner une cellule
 

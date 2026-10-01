@@ -280,6 +280,8 @@ Exit codes: 0 success, 1 usage or input error, 2 VBA run-time error."
 
         If failure IsNot Nothing Then
             Console.Error.WriteLine($"{macro}: {failure.Message}")
+            ' SSM_DEBUG=1: where the error occurred, in the converted code (SsmCli/Converted/...)
+            If Environment.GetEnvironmentVariable("SSM_DEBUG") = "1" Then Console.Error.WriteLine(failure.StackTrace)
             Console.Error.WriteLine($"partial results written to {Path.GetFullPath(outDir)}")
             Return ExitVbaError
         End If
