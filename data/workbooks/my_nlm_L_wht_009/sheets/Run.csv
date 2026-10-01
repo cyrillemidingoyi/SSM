@@ -1,0 +1,76 @@
+"A simple crop model for potential, water- and N-limited conditions"
+"Ref: Modeling Physiology of Crop Development, Growth and Yield (2011) Soltani & Sinclair"
+Contact us: afshin.soltani@gmail.com
+
+MANAGEMENT INPUTS:,,,,,SUMMARY OUTPUTS:
+
+Sowing year:,2005,,,,Phenology:,,Plant N:
+Sowing DOY:,350,,,,Days to emergence:,14,Cum. leaf N (kg.ha-1):
+Sowing density (#.m-2):,300,,,,Days to termin. Leaf growth:,95,Cum. stem N (kg.ha-1):
+,,,,,Days to beg. seed growth:,124,Cum. vegetative N (kg.ha-1):,0
+water = ,0,See below,,,Days to termin. seed growth:,156,Cum. grain N (kg.ha-1):,,#DIV/0!
+VPDF = ,0.63,Gorgan,,,Days to maturity:,168,Cum. total N (kg.ha-1):
+Irrig. threshold: ,0.5
+,,,,,Growth:,,Soil N:
+,,,,,Maximum LAI:,5.140077094949658,Soil N at sowing (kg.ha-1):
+,,,,,LAI at beg. seed growth:,5.120415468543863,Cum. fertilizer N (kg.ha-1):
+nitrogen = ,0,See below,,,Crop mass at beg. Seed growth (g.m-2):,699.0616768996056,Cum N minaralization (kg.ha-1):
+Number of appl. = ,4
+,,,,,Yield:,,Soil N at maturity (kg.ha-1):
+,DAP,Amount ,Frac. Vol.,,Total crop mass (g.m-2):,1163.642360127525,Cum. crop uptake (kg.ha-1):
+,(-),(g/m2),(%),,Grain yield (g.m-2):,613.3696593044634,Cum. N volatilization (kg.ha-1):,,0
+1,1,4.1,2,,Harvest index (%):,52.71118346338333,Cum. N leaching (kg.ha-1):
+2,60,3.5,10,,,,Cum. N denitrification (kg.ha-1):
+3,90,2.3,10,,Soil water:
+4,120,2.3,10,,Avail. soil water at sowing (mm): 
+5,,,,,Cum. rainfall (mm):
+6,,,,,Cum. irrigation (mm):
+7,,,,,Irrigation number:
+8
+9,,,,,Avail. soil water at maturity (mm):
+10,,,,,Cum. runoff (mm):
+* see below for fraction of volatilization,,,,,Cum soil evaporation (mm):
+,,,,,Cum. transpiration (mm):
+water = 0   for potential production,,,,,Cum. drainage (mm):
+water = 1   for irrigated water-limited conditions
+water = 2   for rainfed water-limited conditions,,,,,Evapotranspiration (mm):,0
+,,,,,E/ET = ,0
+nitrogen = 0   for non-N-limited conditions
+nitrogen = 1   for legumes N-limited conditions
+nitrogen = 2   for non-legumes N-limited conditions
+
+Frac. Vol:,Humid,Subhumid,Dry
+Urea - surf. Appl. ,10,15,25
+Urea - Incorporated,2,3,5
+(NH4)2SO4 - suf. Appl.,4,8,15
+(NH4)2SO4 - incorp.,1,1,2
+NH4NO3 - suf. Appl.,2,4,10
+NH4NO3 - incorp.,0,5,1
+Anhydrous NH3,1,2,3
+"Meisinger & Randall, 1991"
+
+
+
+
+,scenario 2
+,DAP,Amount ,Frac. Vol.
+,(-),(g.m-2),(%)
+,1,4.1,2
+,65,3.5,10
+,95,2.3,10
+,125,2.3,10
+
+,scenario 1
+,DAP,Amount ,Frac. Vol.
+,(-),(g.m-2),(%)
+,1,5,2
+,65,4.6,10
+,95,3.5,10
+,125,3.4,10
+
+,scenario 3
+,DAP,Amount ,Frac. Vol.
+,(-),(g.m-2),(%)
+,1,2.7,2
+,65,4.6,10
+,95,2.3,10

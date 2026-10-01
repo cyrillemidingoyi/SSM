@@ -1,0 +1,37 @@
+A simple crop model for potential and water-limited conditions
+"Ref: Modeling Physiology of Crop Development, Growth and Yield (2012) Soltani & Sinclair"
+"Contact us: afsoltani@yahoo.com, Thomas_Sinclair@ncsu.edu"
+
+MANAGEMENT INPUTS:,,,,,SUMMARY OUTPUTS:
+
+Sowing year:,2005,,,,Phenology:
+Sowing DOY:,350,,,,Days to emergence:,11
+Sowing density (#.m-2):,300,,,,Days to termin. Leaf growth:,94
+,,,,,Days to beg. seed growth:,124
+water = ,2,See below,,,Days to termin. seed growth:,152
+VPDF = ,0.63,,,,Days to maturity:,164
+Irrig. threshold: ,0.5
+,,,,,Growth:
+,,,,,Maximum LAI:,5.139580046235098
+water = 0   for potential production,,,,,LAI at beg. seed growth:,5.127548403654893
+water = 1   for irrigated water-limited conditions,,,,,Crop mass at beg. Seed growth (g.m-2):,702.8740042329664
+water = 2   for rainfed water-limited conditions
+,,,,,Yield:
+,,,,,Total crop mass (g.m-2):,966.8984212266538
+,,,,,Grain yield (g.m-2):,409.4133901267011
+,,,,,Harvest index (%):,42.342957764611874
+
+,,,,,Soil water:
+,,,,,Avail. soil water at sowing (mm): ,140.4
+,,,,,Cum. rainfall (mm):,302.00000000000006
+,,,,,Cum. irrigation (mm):,0
+,,,,,Irrigation number:,0
+
+,,,,,Avail. soil water at maturity (mm):,34.71893443845269
+,,,,,Cum. runoff (mm):,65.42839678079682
+,,,,,Cum soil evaporation (mm):,128.23789627740206
+,,,,,Cum. transpiration (mm):,147.81429450496933
+,,,,,Cum. drainage (mm):,66.20047799837863
+
+,,,,,Evapotranspiration (mm):,276.0521907823714
+,,,,,E/ET = ,0.46454221541932894

@@ -1,0 +1,253 @@
+Variable,Unit,Definition
+ALBEDO,-,Suface albedo
+ALPHA,-,An intermediate variable in calculation of photoperiod 
+ATSW ,mm,Actual transpirable soil water
+ATSW1 ,mm,Actual transpirable soil water at top layer
+bd,bd,Biological day per calindar day
+BD1 ,g cm-3,Bulk density of top layer soil 
+bdBRP,bd,Biological day when response to photoperiod begins
+bdBRV,bd,Biological day when response to vernalization begins
+bdTRP,bd,Biological day when response to photoperiod terminates
+bdTRV,bd,Biological day when response to vernalization terminates
+BSGDM ,g m-2,Crop above-ground dry matter at beginning seed growth
+BSGLAI ,m2 m-2,Leaf area index at beginning seed growth
+CALB,-,Crop albedo
+CBD,bd,Cumulative biological days
+CE ,mm,Cumulative soil evaporation 
+CEDSOC,-,An intermediate variable in calculation of photoperiod 
+CIRGW ,mm,Cumulative irrigation water 
+CLL ,mm mm-1,Volumetric soil water content at crop lower limit 
+CN ,-,Curve number 
+CNDNIT ,g N m-2,Accumulated nitrogen denitrification 
+CNFERT ,g N m-2,Accumulated nitrogen fertilizer applied 
+CNLEACH ,g N m-2,Accumulated nitrogen leached 
+CNMIN ,g N m-2,Accumulated nitrogen mineralization 
+CNUP ,g N m-2,Accumulated nitrogen in above-ground crop organs 
+CNVOL ,g N m-2,Accumulated nitrogen volatilization 
+cpp,h,Critical photoperiod
+CRAIN ,mm,Cumulative rainfall 
+CRUNOF ,mm,Cumulative run-off 
+CTR ,mm,Cumulative transpiration 
+CTU,oC,Cumulative temperature unit
+CUMVER,d,Cumulative vernalization days
+DAP ,-,Days after planting 
+DAPNF ,-,Days after planting when N fertilizer is applied 
+DDMP ,g m-2 d-1,Daily dry matter production
+DEC,-,An intermediate variable in calculation of photoperiod 
+DELT,mbar oK-1,Slope of satuated vapor pressure versus temperature for daily temperature 
+DEP1 ,mm,Depth of top layer in calculation of water and nitrogen dynamics in soil 
+DEPORT ,mm,Current depth of roots
+DL,h,Day length
+DLAI,m2 m-2 d-1,Daily decrease (death) in leaf area index
+DNF,g N m-2 d-1,Actual rate of biological nitrogen fixation
+DOY ,-,Day of year 
+DRAIN ,mm,Amount of drainge water from soil profile 
+DRAIN1 ,mm,Amount of drainge water from top layer 
+DRAINF ,-,Drainage factor 
+DTBRP,d,Days from sowing to beginning response to photoperiod 
+DTBSG ,d,Days to beginning seed growth 
+DTEMR ,d,Days to emergence 
+DTMAT ,d,Days to maturity 
+DTU,oC,Daily temperature unit
+DTTLM ,d,Days to termination leaf growth on mainstem 
+DTTRP,d,Days from sowing to termination response to photoperiod 
+DTTSG ,d,Days to termination seed growth 
+DUL ,mm mm-1,Volumetric soil water content at drained upper limit 
+DYSE ,d ,Days since last rain and / or irrigation that has wetted soil top layer
+EEQ ,mm d-1,Evaporation equivalent 
+EOS ,mm d-1,Potential soil evaporation 
+EOSMIN ,mm d-1,Minimum soil evaporation 
+ETLAI,m2 m-2,Leaf area index used in calculation of evapotranspiration 
+EWAT ,mm ,Amount of water become available for crop use due to root growth 
+EXTR ,mm mm-1,Volumetric soil water content available for extraction by crop roots 
+FG ,%,Fraction coarse material in soil 
+FINT ,-,Fraction intercepted radiation (PAR)
+FLF1A ,g g-1,Partitioning coefficient to leaves during main phase of leaf area development at lower levels of total crop mass
+FLF1B ,g g-1,Partitioning coefficient to leaves during main phase of leaf area development at higher levels of total crop mass
+FLF2 ,g g-1,Partitioning coefficient to leaves from termination leaf growth on mainstem to beginning seed growth
+FMIN,-,Fraction soil organic nitrogen available for mineralization 
+FN ,#,Number of N fertilizer application
+FROOT1 ,-,Fraction of soil top layer exploited by crop roots
+FRTRL,g g-1,Fraction crop mass at beginning seed growth which is translocateble to grains
+FTSW ,-,Fraction transpirable soil water 
+FTSW1 ,-,Fraction transpirable soil water at top layer 
+GCC,g g-1,Grain conversion coefficient
+GLAI,m2 m-2 d-1,Daily increase (growth) in leaf area index
+GLF ,g m-2 d-1,Daily increase (growth) in leaf weight 
+GNC ,g g-1,Grain nitrogen concentration 
+GRTD ,mm d-1,Daily increase (growth) in root depth 
+GRTDP ,mm d-1,Potential daily increase (growth) in root depth 
+GST ,g m-2 d-1,Daily increase (growth) in stem dry weight 
+INGRN,g N m-2 d-1,Daily rate of nitrogen accumulation in grains 
+iniDMD ,-,A variable that indicates if dry matter distribution submodel has been initialized (1) or not (0) 
+iniDMP ,-,A variable that indicates if dry matter production submodel has been initialized (1) or not (0) 
+iniLAI ,-,A variable that indicates if crop LAI submodel has been initialized (1) or not (0) 
+iniPheno ,-,A variable that indicates if phenology submodel has been initialized (1) or not (0) 
+iniPNB,-,A variable that indicates if plant nitrogen budget submodel has been initialized (1) or not (0) 
+iniSNB,-,A variable that indicates if soil nitrogen balance submodel has been initialized (1) or not (0) 
+iniSW ,-,A variable that indicates if soil water submodel has been initialized (1) or not (0) 
+INLF ,g N m-2,Daily rate of nitrogen accumulation in leaves 
+INODE ,# d-1,Daily increase in mainstem node number 
+INSOL ,g N m-2,Initial soil nitrogen in soil solution 
+INST ,g N m-2 d-1,Daily rate of nitrogen accumulation in stems  
+IPATSW ,mm ,Actual transpirable soil water at sowing time 
+IRGLVL ,-,FTSW when the crop needs to be irrigated; irrigation threshold level
+IRGNO ,#,Irrigation number 
+IRGW ,mm ,Irrigation water 
+IRUE ,g MJ-1,Radiation use efficiency under optimal growth conditions 
+KDNIT ,d-1,A coefficient indicating soil temperature effect on nitrogen denitrification
+KET ,-,Extinction coefficient for golbal solar radiation which is used in calculation of evapotranspiration 
+KN ,-,A coefficient indicating soil temperature effect on nitrogen mineralization 
+KNMIN ,d-1,Exponent for calculation of nitrogen mineralization 
+KPAR ,-,Extinction coefficient for photosyntheticaly active radiation (PAR)
+LAI ,m2 m-2,Leaf area index 
+LANDA,-,An intermediate variable in calculation of photoperiod 
+LAT,o,Latitude of location (negative for south latitudes)
+MAI ,-,Soil moisture availability index (0-1) in soil profile 
+MAI1 ,-,Soil moisture availability index (0-1) in top-lyer 
+MAT,-,A variable that indicate crop maturity. It has a value of 0 before crop maturity and 1 at crop maturity. 
+MEED ,mm ,Maximum effective depth of water extraction from soil by roots
+MNORG ,g N m-2,Amount of soil organic nitrogen in top layer available for mineralization 
+MSNN ,#,Mainstem node number 
+MXLAI ,m2 m-2,Maximum leaf area index 
+MXNUP ,g N m-2 d-1,Maximum uptake (fixation) rate of nitrogen 
+NCON ,g N g-1,Nitrogen concentration in soil solution 
+NDNIT ,g N m-2 d-1,Daily rate of nitrogen denitrification 
+NFC,g N g-1,Coefficient of biological nitrogen fixation per unit vegetative mass
+NFERT ,g N m-2 d-1
+NFERTI,g N m-2,Amount of N fertilizer 
+NGRN,g N m-2,Accumulated nitrogen in grains 
+NH4 ,g m-2,Amount of nitrogen in NH4 form in soil top layer 
+nitrogen ,-,"A variable that specifies nitrogen simulation: 0 for non-N-limited conditions, 1 for legumes N-limited conditions, and 2 for non-legumes N-limited conditions"
+NLEACH ,g N m-2 d-1,Daily rate of nitrogen leached from the top layer 
+NLF ,g N m-2,Accumulated nitrogen in leaves  
+NMIN ,g N m-2 d-1,Daily rate of soil nitrogen mineralization 
+NO3 ,g m-2,Amount of nitrogen in NO3 from in soil top layer 
+NORG ,g N m-2,Amount of soil organic nitrogen in top layer 
+NORGP,%,Percentage soil organic nitrogen 
+NSOL ,g N m-2,Total soil nitrogen in soil solution 
+NST ,g N m-2,Accumulated nitrogen in stems 
+NSTDF ,g N m-2,Amount of nitrogen required to bring stem nitrogen concentration to its target concentration 
+NUP ,g N m-2 d-1,Daily rate of nitrogen accumulation in crop above-ground organs
+NVOL ,g N m-2 d-1
+PDEN ,# m-2,Plant density
+PDNF,g N m-2 d-1,Potential rate of biological nitrogen fixation
+pdoy,-,Day of year (1-365) when crop is sown
+PET ,mm d-1,Potential evapotranspiration 
+PHYL ,oC per leaf ,Phyllochron 
+Pi,-,Pi number (3.14)
+PLA1 ,cm2 per plant,Plant leaf area yesterday 
+PLA2 ,cm2 per plant,Plant leaf area today
+PLACON ,-,A coefficient (constant) in power relationship between plant leaf area and mainstem node number 
+PLAPOW ,-,A coefficient (exponent) in power relationship between plant leaf area and mainstem node number 
+pp,h,Photoperiod duration
+ppfun,-,Photoperiod function
+ppres,-,"Photoperiod response: 1=long day plant, 2=short day plant"
+ppsen,-,Photoperiod sensitivity coefficient
+pyear,-,Year of sowing
+RAIN ,mm,Daily rainfall 
+RDN,-,A constant to convert degree to radian
+RN ,-,A coefficient indicating soil moisture effect on nitrogen mineralization 
+RUE ,g MJ-1,Radiation use efficiency adjusted for temperature and water stress
+RUNOF ,mm ,Daily run-off 
+S ,mm ,Soil retention parameter in calculation of run-off 
+SABH,o,Sun angle below horizon
+SALB ,-,Soil albedo
+SAT ,mm mm-1,Volumetric soil water content at saturation
+SEVP ,mm d-1,Actual soil evaporation 
+SGR ,g m-2 d-1,Daily increase in seeds (grains) dry matter 
+SLA ,m2 g-1,Specific leaf area 
+SLNG ,g N m-2,Specific leaf nitrogen in green leaves (target)
+SLNS ,g N m-2,Specific leaf nitrogen in senesced leaves (minimum)
+SNAVL ,g N m-2,Soil available nitrogen 
+SNCG,g N g-1,Stem nitrogen concentration in green stems (target) 
+SNCS ,g N g-1,Stem nitrogen concentration in senesced stems (minimum) 
+SNOMLT,cm ,Depth of melted snow
+SNOW,cm ,Snow depth
+SOCRA,-,An intermediate variable in calculation of photoperiod 
+SOILM,g m-2,Soil weight in top layer 
+SOLDEP ,mm ,Soil depth 
+SRAD,MJ m-2 d-1,Solar radiation 
+SWER 
+TALSOC,-,An intermediate variable in calculation of photoperiod 
+TBD,oC  ,Base temperature for development 
+TBRUE,oC  ,Base temperature for dry matter production 
+TBVER,oC,Base temperature for vernalization
+TCD,oC  ,Ceiling temperature for development 
+TCFRUE ,oC  ,A correction factor of radiation use efficiency for daily temperature 
+TCRUE ,oC  ,Ceiling temperature for dry matter production 
+TCVER,oC,Ceiling temperature for vernalization
+TD ,oC  ,Air temperature during the day
+TEC ,Pa,Transpiration efficiency coefficient 
+tempfun ,-,Temperature function (0-1) for development 
+TMAX,oC,Maximum temperature 
+TMAXCR,oC,Crowm maximum temperature
+TMIN ,oC,Minimum temperature 
+TMINCR,oC,Crown minimum temperature 
+TMP,oC,Average daily temperature 
+TMPCR,oC,Crown mean temperature
+TMPS ,oC,Soil temperature 
+TP1D,oC,Lower optimum temperature for development 
+TP1RUE,oC,Lower optimum temperature for dry matter production 
+TP1VER,oC,Lower optimum temperature for vernalization
+TP2D,oC,Upper optimum temperature for development 
+TP2RUE,oC,Upper optimum temperature for dry matter production 
+TP2VER,oC,Upper optimum temperature for vernalization
+TR ,mm,Daily transpiration 
+TR1 ,mm,Daily transpirational water that is uptaken from top layer 
+TRANSL ,g m-2 d-1,Daily rate of dry matter translocation from vegetative organs to grains
+TRLDM ,g m-2,Total crop mass at beginning seed growth which is translocateable to grains 
+tuBNF,oC,Temperature unit from sowing to beginning biological nitrogen fixation (in legume crops)
+tuBRG ,oC,Temperature unit from sowing to beginning root growth
+tuBSG ,oC,Temperature unit from sowing to beginning seed growth 
+tuBSGTSG,oC,Temperature unit from beginning seed growth to termination seed growth
+tuEMR ,oC,Temperature unit from sowing to emergence 
+tuEMRTLM,oC,Temperature unit from emergence to termination leaf growth on main stem
+tuMAT ,oC,Temperature unit from sowing to maturity 
+ttSOWEMR,oC,Temperature unit from sowing to emergence 
+TTSW ,mm,Total transpirable soil water 
+TTSW1 ,mm,Total transpirable soil water at top layer 
+tuTLM ,oC,Temperature unit from sowing to termination leaf growth on mainstem
+tuTLMBSG,oC,Temperature unit from termination leaf growth on mainstem to beginning seed growth 
+tuTRG ,oC,Temperature unit from sowing to termination root growth
+tuTSG ,oC,Temperature unit from sowing to termination seed growth 
+tuTSGMAT,oC,Temperature unit from termination seed growth to maturity
+VDSAT,d,Number of vernalization days which saturates vernalization response
+VERDAY,d d-1,Vernalization day per calinare day
+verfun,-,Vernalization function
+VOLF ,g g-1
+VOLFI,,Volatilization factor for a N application 
+VPD ,kPa,Vapor pressure deficit 
+VPDF ,-,A coefficient to calculate VPD; 0.65 for humid and subhumid climates and 0.75 for arid and semi-arid climates
+VPTMAX ,kPa,Air vapor pressure at maximum temperature 
+VPTMIN,kPa,Air vapor pressure at minimum temperature 
+vsen,-,Vernalization sensitivity coefficient
+vzres,-,Vernalization response: 1 if crop respond to vernalization. Otherwise it has a value of 0. 
+WAT1 ,mm,Amount of soil water in top layer 
+water ,-,"A variable that specifies soil water simulation: 0 for potential production, 1 for irrigated water-limited conditions, and 2 for rainfed water-limited conditions"
+WETWAT ,mm,Amount of rain and/or irrigation required to wet top layer and bring soil evaporation from stage II to I
+WGRN ,g m-2,Accumulated grain dry matter 
+WLF ,g m-2,Accumulated leaf dry matter 
+WLL1 ,mm,Amount of soil water in top layer at lower limit 
+WSAT1,mm,Amount of soil water in top layer at saturation 
+WSFD ,-,Water stress factor for development
+WSFG ,-,Water stress factor for growth (dry matter production)
+WSFL ,-,Water stress factor for leaf area development 
+WSSD ,-,A coefficient that specifies acceleration or retradation in development in response to water deficit 
+WSSG,-,FTSW threshold when dry matter production starts to decline 
+WSSL ,-,FTSW threshold when leaf area development starts to decline 
+WSSN ,-,FTSW threshold when nitrogen fixation starts to decline 
+WST ,g m-2,Accumulated stem dry matter 
+WSTORG ,mm ,Amount of available soil water below crop root layer
+WTOP ,g m-2,Accumulated crop (above-ground) dry matter 
+WTOPL ,g m-2,Total crop mass when leaf partitioning coefficient turns from FLF1A to FLF1B
+WVEG ,g m-2,Accumulated vegetative (leaf + stem) dry matter 
+XNCON ,g N g-1,Nitrogen concentration in soil solution used in calculation of nitrogen denitrification 
+XNLF ,g N m-2 d-1,Daily rate of nitrogen mobilized from leaves 
+XNST ,g N m-2 d-1,Daily rate of nitrogen mobilized from stems 
+Yr ,-,Year  
+LDRAIN,,Soil layer number for calculation of drainage and N leaching
+NLYER ,,Number of layer in the soil 
+Layer#,,Layer number
+DLYER,mm,Thickness of layer
+BDL,,Bulk density of layer

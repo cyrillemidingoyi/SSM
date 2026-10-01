@@ -1,0 +1,17 @@
+
+
+
+
+
+Soil Inputs:,Value,Unit
+Soil depth:,1200,mm
+Top layer thickness:,600,mm
+Soil albedo:,0.13,-
+Curve number:,79,-
+Drainage factor:,0.5,-
+Saturation:,0.36,cm.cm-1
+Drained upper limit:,0.264,cm.cm-1
+Extractable soil water:,0.13,cm.cm-1
+
+Mosture avail. index - top layer:,0.9,-
+Mosture avail. index - soil profile:,0.9,-

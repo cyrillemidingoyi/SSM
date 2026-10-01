@@ -1,0 +1,626 @@
+#!/usr/bin/env python3
+"""Convert the SSM VBA modules (vba/<slug>/*.bas) to VB.NET (SsmCli/Converted).
+
+Conversion scheme
+-----------------
+* A standard module becomes a class ``Converted.<slug>.<Module>`` deriving
+  from ``VbaModule``; each ``Sub``/``Function`` becomes a public method.
+* Each procedure call runs in a new *frame* object (nested class deriving from
+  ``VbaProcedure``). The procedure's local variables become fields of the frame,
+  so that ``GoSub`` blocks can be turned into methods sharing them, while VBA
+  local-variable lifetime (fresh on each call) is preserved.
+* ``GoSub Label`` becomes ``Label()``, the block starting at ``Label:`` becomes
+  a private method, and its ``Return`` returns from that method. A block that
+  does not end with ``Return`` falls through into the next block, like in VBA.
+  ``Exit Sub`` inside a block leaves the whole procedure.
+* Every variable is a ``VbaValue`` (Variant emulation); arrays declared with
+  ``ReDim`` are ``VbaValue()``.
+* ``SheetN.[A1]`` / ``SheetN.Range(...)`` / ``SheetN.Cells(r, c)`` keep their
+  syntax; ``SheetN`` resolves to the worksheet with that VBA code name, and
+  unqualified ``[A1]``/``Range``/``Cells`` resolve to the active sheet.
+
+Only the VBA subset used by the SSM workbooks is supported; anything else stops
+the conversion with an explicit message rather than producing wrong code.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+TOKEN_RE = re.compile(r"""
+    (?P<ws>[ \t]+)
+  | (?P<comment>'.*)
+  | (?P<str>"(?:[^"]|"")*")
+  | (?P<bracket>\[[^\]]*\])
+  | (?P<num>&[hH][0-9A-Fa-f]+&?|&[oO][0-7]+&?|(?:\d+\.?\d*|\.\d+)(?:[eEdD][+-]?\d+)?[#!@%&]?)
+  | (?P<id>[A-Za-z][A-Za-z0-9_]*\$?)
+  | (?P<op><>|<=|>=|[-+*/\\^&=<>(),.:;_])
+  | (?P<other>\S)
+""", re.X)
+
+VBA_KEYWORDS = {k.lower() for k in """
+    If Then Else ElseIf End For To Step Next Do Loop Until While Wend Exit Sub Function
+    GoSub Return ReDim Preserve Dim And Or Not Xor Mod Is Call True False Each In Select
+    Case As Integer Long Double String Variant Boolean Single Byte Currency Date Object
+    Public Private Static Const Option Explicit Base Compare Binary Let Set New Nothing
+    Empty Null Me With GoTo On Error Resume Like Eqv Imp Rem ByVal ByRef Optional ParamArray
+""".split()}
+
+VBA_BUILTINS = {k.lower() for k in "Sin Cos Tan Atn Sqr Exp Log Abs Sgn Int Fix".split()}
+
+# Excel/VBA objects the runtime does not emulate.
+UNSUPPORTED_OBJECTS = {k.lower() for k in """
+    Application ActiveSheet ActiveCell ActiveWorkbook ThisWorkbook Worksheets Sheets Selection
+    MsgBox InputBox Debug
+""".split()}
+
+UNSUPPORTED_STATEMENTS = {"goto", "on", "with", "set", "const", "static", "select", "resume", "null"}
+
+VBNET_KEYWORDS = {k.lower() for k in """
+    AddHandler AddressOf Alias And AndAlso As Boolean ByRef Byte ByVal Call Case Catch CBool
+    CByte CChar CDate CDbl CDec Char CInt Class CLng CObj Const Continue CSByte CShort CSng
+    CStr CType CUInt CULng CUShort Date Decimal Declare Default Delegate Dim DirectCast Do
+    Double Each Else ElseIf End EndIf Enum Erase Error Event Exit False Finally For Friend
+    Function Get GetType GetXMLNamespace Global GoSub GoTo Handles If Implements Imports In
+    Inherits Integer Interface Is IsNot Let Lib Like Long Loop Me Mod Module MustInherit
+    MustOverride MyBase MyClass NameOf Namespace Narrowing New Next Not Nothing NotInheritable
+    NotOverridable Object Of On Operator Option Optional Or OrElse Out Overloads Overridable
+    Overrides ParamArray Partial Private Property Protected Public RaiseEvent ReadOnly ReDim
+    REM RemoveHandler Resume Return SByte Select Set Shadows Shared Short Single Static Step
+    Stop String Structure Sub SyncLock Then Throw To True Try TryCast TypeOf UInteger ULong
+    UShort Using Variant Wend When While Widening With WithEvents WriteOnly Xor
+""".split()}
+
+# Members of the runtime base classes that converted names must not hide.
+RESERVED_MEMBERS = {k.lower() for k in "VbaBook VbaActiveSheet VbaSheet VbaOwner VbaExecute Book".split()}
+
+PROC_RE = re.compile(r"^\s*(?:(Public|Private|Friend)\s+)?(?:(Static)\s+)?(Sub|Function)\s+(\w+)\s*\((.*)\)\s*(?:As\s+\w+)?\s*(?:'.*)?$", re.I)
+END_PROC_RE = re.compile(r"^\s*End\s+(Sub|Function)\b", re.I)
+LABEL_RE = re.compile(r"^\s*([A-Za-z]\w*):\s*(?:'.*)?$")
+ATTRIBUTE_RE = re.compile(r"^\s*Attribute\s+VB_", re.I)
+OPTION_RE = re.compile(r"^\s*Option\s+(\w+)(.*)$", re.I)
+
+
+class ConversionError(Exception):
+    pass
+
+
+@dataclass
+class Token:
+    kind: str
+    text: str
+
+
+def tokenize(line: str) -> list[Token]:
+    tokens = []
+    pos = 0
+    while pos < len(line):
+        m = TOKEN_RE.match(line, pos)
+        if not m:
+            raise ConversionError(f"cannot tokenize: {line!r}")
+        tokens.append(Token(m.lastgroup, m.group()))
+        pos = m.end()
+    # 'Rem' comments
+    sig = [i for i, t in enumerate(tokens) if t.kind != "ws"]
+    if sig and tokens[sig[0]].kind == "id" and tokens[sig[0]].text.lower() == "rem":
+        i = sig[0]
+        tokens = tokens[:i] + [Token("comment", "'" + "".join(t.text for t in tokens[i:])[3:])]
+    return tokens
+
+
+def code_part(tokens: list[Token]) -> list[Token]:
+    return [t for t in tokens if t.kind not in ("ws", "comment")]
+
+
+def code_text(line: str) -> str:
+    return "".join(t.text for t in tokenize(line) if t.kind != "comment").strip()
+
+
+@dataclass
+class Block:
+    label: str | None           # None = procedure body before the first label
+    lines: list[tuple[int, str]] = field(default_factory=list)   # (source line no, text)
+
+
+@dataclass
+class Procedure:
+    kind: str                   # Sub | Function
+    name: str
+    params: list[str]
+    public: bool
+    header_line: int
+    blocks: list[Block] = field(default_factory=list)
+
+
+def vb_ident(name: str) -> str:
+    return f"[{name}]" if name.lower() in VBNET_KEYWORDS else name
+
+
+def parse_params(text: str, where: str) -> list[str]:
+    params = []
+    for raw in filter(None, (p.strip() for p in text.split(","))):
+        words = raw.split()
+        if words[0].lower() == "paramarray" or "=" in raw:
+            raise ConversionError(f"{where}: ParamArray/default parameter values are not supported")
+        words = [w for w in words if w.lower() not in ("byval", "byref", "optional")]
+        name = re.sub(r"\(\s*\)$", "", words[0])
+        params.append(name)
+    return params
+
+
+def parse_module(text: str, where: str) -> list[Procedure]:
+    lines = text.replace("\r\n", "\n").split("\n")
+    procs: list[Procedure] = []
+    current: Procedure | None = None
+    for no, line in enumerate(lines, 1):
+        if ATTRIBUTE_RE.match(line):
+            continue
+        if current is None:
+            m = PROC_RE.match(line)
+            if m:
+                scope, static, kind, name, params = m.group(1, 2, 3, 4, 5)
+                if static:
+                    raise ConversionError(f"{where}:{no}: Static procedures are not supported")
+                current = Procedure(kind.capitalize(), name, parse_params(params, f"{where}:{no}"),
+                                    (scope or "public").lower() != "private", no)
+                current.blocks.append(Block(None))
+                continue
+            code = code_text(line)
+            if not code:
+                continue
+            om = OPTION_RE.match(code)
+            if om and om.group(1).lower() in ("explicit", "compare"):
+                if om.group(1).lower() == "compare" and "binary" not in om.group(2).lower():
+                    raise ConversionError(f"{where}:{no}: Option Compare Text is not supported")
+                continue
+            raise ConversionError(f"{where}:{no}: module-level statement not supported: {code}")
+        else:
+            if END_PROC_RE.match(line):
+                procs.append(current)
+                current = None
+                continue
+            lm = LABEL_RE.match(line)
+            if lm and lm.group(1).lower() not in VBA_KEYWORDS:
+                current.blocks.append(Block(lm.group(1)))
+                continue
+            current.blocks[-1].lines.append((no, line))
+    if current is not None:
+        raise ConversionError(f"{where}: procedure {current.name} has no End {current.kind}")
+    return procs
+
+
+class ProcedureConverter:
+    def __init__(self, proc: Procedure, module_procs: set[str], sheet_names: set[str], where: str):
+        self.proc = proc
+        self.module_procs = {p.lower() for p in module_procs}
+        self.sheet_names = {s.lower(): s for s in sheet_names}
+        self.where = where
+        self.labels = {b.label.lower(): b.label for b in proc.blocks if b.label}
+        self.variables: dict[str, str] = {}   # lower -> first spelling
+        self.arrays: set[str] = set()
+        self.sheets_used: dict[str, str] = {}
+        self.warnings: list[str] = []
+        self.needs_exit = False
+        self.label_methods: dict[str, str] = {}
+
+    # ------------------------------------------------------------------ analysis
+
+    def analyse(self) -> None:
+        for p in self.proc.params:
+            self.variables.setdefault(p.lower(), p)
+        if self.proc.kind == "Function":
+            self.variables.setdefault(self.proc.name.lower(), self.proc.name)
+        for block in self.proc.blocks:
+            for no, line in block.lines:
+                toks = code_part(tokenize(line))
+                self._check_statement(toks, no)
+                self._collect(toks, no)
+        for low, label in self.labels.items():
+            name = label
+            if low in self.variables or low in VBNET_KEYWORDS or low in RESERVED_MEMBERS or low in VBA_BUILTINS:
+                name = label + "_GoSub"
+            self.label_methods[low] = name
+
+    def _check_statement(self, toks: list[Token], no: int) -> None:
+        for i, t in enumerate(toks):
+            if t.kind != "id":
+                continue
+            low = t.text.lower()
+            prev = toks[i - 1].text if i else ""
+            if prev == ".":
+                continue
+            if low in UNSUPPORTED_STATEMENTS:
+                if low == "on" and i + 1 < len(toks) and toks[i + 1].text.lower() != "error":
+                    continue
+                if low == "select" and i + 1 < len(toks) and toks[i + 1].text.lower() != "case":
+                    continue
+                raise ConversionError(f"{self.where}:{no}: '{t.text}' is not supported by the converter")
+            if low in UNSUPPORTED_OBJECTS:
+                raise ConversionError(f"{self.where}:{no}: object '{t.text}' is not emulated by the runtime")
+
+    def _collect(self, toks: list[Token], no: int) -> None:
+        first = toks[0].text.lower() if toks else ""
+        for i, t in enumerate(toks):
+            if t.kind != "id":
+                continue
+            low = t.text.lower()
+            prev = toks[i - 1].text if i else ""
+            if prev == ".":
+                continue
+            if i and toks[i - 1].text.lower() == "gosub":
+                if low not in self.labels:
+                    raise ConversionError(f"{self.where}:{no}: GoSub to unknown label {t.text}")
+                continue
+            if low in VBA_KEYWORDS or low in VBA_BUILTINS or low in ("range", "cells"):
+                continue
+            if low in self.sheet_names or re.fullmatch(r"sheet\d+", low):
+                self.sheets_used.setdefault(low, self.sheet_names.get(low, t.text))
+                continue
+            if low in self.module_procs and low != self.proc.name.lower():
+                continue
+            if low in RESERVED_MEMBERS:
+                raise ConversionError(f"{self.where}:{no}: identifier {t.text} clashes with a runtime member")
+            self.variables.setdefault(low, t.text)
+            if first in ("redim", "dim") and i + 1 < len(toks) and toks[i + 1].text == "(":
+                if self._at_declaration_level(toks, i):
+                    self.arrays.add(low)
+
+    @staticmethod
+    def _at_declaration_level(toks: list[Token], i: int) -> bool:
+        depth = 0
+        for t in toks[:i]:
+            if t.text == "(":
+                depth += 1
+            elif t.text == ")":
+                depth -= 1
+        return depth == 0
+
+    # ------------------------------------------------------------------ emission
+
+    def emit_line(self, line: str, in_label_block: bool) -> str:
+        tokens = tokenize(line)
+        sig = [t for t in tokens if t.kind not in ("ws", "comment")]
+        if sig and sig[0].text.lower() == "dim":
+            return self._emit_dim(tokens)
+        out: list[str] = []
+        prev_sig: Token | None = None
+        skip_ws_after_gosub = False
+        i = 0
+        while i < len(tokens):
+            t = tokens[i]
+            text = t.text
+            if t.kind == "ws":
+                if skip_ws_after_gosub:
+                    i += 1
+                    continue
+                out.append(text)
+                i += 1
+                continue
+            skip_ws_after_gosub = False
+            if t.kind == "comment":
+                out.append(text)
+            elif t.kind == "bracket":
+                address = text[1:-1].strip()
+                if prev_sig is not None and prev_sig.text == ".":
+                    out.append(f'Range("{address}")')
+                else:
+                    out.append(f'VbaActiveSheet.Range("{address}")')
+            elif t.kind == "op" and text == ":" and self._only_ws_or_comment_after(tokens, i):
+                pass  # trailing statement separator
+            elif t.kind == "id":
+                out.append(self._emit_identifier(tokens, i, prev_sig, in_label_block))
+                if text.lower() == "gosub":
+                    skip_ws_after_gosub = True
+            else:
+                out.append(text)
+            if t.kind not in ("ws", "comment"):
+                prev_sig = t
+            i += 1
+        return "".join(out).rstrip()
+
+    @staticmethod
+    def _only_ws_or_comment_after(tokens: list[Token], i: int) -> bool:
+        return all(t.kind in ("ws", "comment") or t.text == ":" for t in tokens[i + 1:])
+
+    def _next_sig(self, tokens: list[Token], i: int) -> Token | None:
+        for t in tokens[i + 1:]:
+            if t.kind not in ("ws", "comment"):
+                return t
+        return None
+
+    def _emit_identifier(self, tokens, i, prev_sig, in_label_block) -> str:
+        t = tokens[i]
+        low = t.text.lower()
+        if prev_sig is not None and prev_sig.text == ".":
+            return t.text
+        if low == "gosub":
+            return ""
+        if prev_sig is not None and prev_sig.text.lower() == "gosub":
+            return self.label_methods[low] + "()"
+        if low == "exit":
+            nxt = self._next_sig(tokens, i)
+            if nxt is not None and nxt.text.lower() in ("sub", "function"):
+                # consume the following 'Sub'/'Function' token
+                j = tokens.index(nxt, i + 1)
+                tokens[j] = Token("ws", "")
+                if in_label_block:
+                    self.needs_exit = True
+                    return "Throw New VbaExitProcedure()"
+                return "Exit Sub"
+        if low == "wend":
+            return "End While"
+        if low == "empty":
+            return "VbaValue.Empty"
+        if low in VBA_KEYWORDS or low in VBA_BUILTINS:
+            return t.text
+        if low in ("range", "cells"):
+            return f"VbaActiveSheet.{t.text}"
+        if low in self.sheets_used and low not in self.variables:
+            return t.text
+        if low in self.module_procs and low != self.proc.name.lower():
+            return f"VbaOwner.{t.text}"
+        return vb_ident(t.text)
+
+    def _emit_dim(self, tokens: list[Token]) -> str:
+        """Dim statements: scalars are frame fields already; arrays are allocated."""
+        comment = next((t.text for t in tokens if t.kind == "comment"), "")
+        indent = tokens[0].text if tokens and tokens[0].kind == "ws" else ""
+        code = "".join(t.text for t in tokens if t.kind != "comment").strip()
+        body = code[3:].strip()
+        allocations = []
+        for decl in self._split_top_level(body):
+            m = re.match(r"(\w+)\s*(\((.*)\))?\s*(?:As\s+(?:New\s+)?(\w+))?\s*$", decl.strip(), re.I)
+            if not m:
+                raise ConversionError(f"{self.where}: cannot parse declaration '{decl}'")
+            name, has_bounds, bounds, typ = m.group(1, 2, 3, 4)
+            if typ and typ.lower() != "variant":
+                self.warnings.append(f"'{name} As {typ}' is converted to a Variant")
+            if has_bounds and bounds.strip():
+                allocations.append(f"{vb_ident(name)}({bounds.strip()})")
+        stmt = f"ReDim {', '.join(allocations)}" if allocations else ""
+        tail = f"' {code}" + (f" {comment}" if comment else "")
+        return f"{indent}{stmt}{'  ' if stmt else ''}{tail}".rstrip()
+
+    @staticmethod
+    def _split_top_level(text: str) -> list[str]:
+        parts, depth, cur = [], 0, ""
+        for ch in text:
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+            if ch == "," and depth == 0:
+                parts.append(cur)
+                cur = ""
+            else:
+                cur += ch
+        if cur.strip():
+            parts.append(cur)
+        return parts
+
+    @staticmethod
+    def _last_statement(block: Block) -> str:
+        for _, line in reversed(block.lines):
+            code = code_text(line).rstrip(":").strip()
+            if code:
+                return code.split(":")[-1].strip().lower()
+        return ""
+
+    def emit_frame(self, module_class: str, ind: str) -> list[str]:
+        p = self.proc
+        frame = f"{p.name}_Frame"
+        out = [f"{ind}''' <summary>Local variables and GoSub blocks of VBA {p.kind} {p.name}.</summary>",
+               f"{ind}Private NotInheritable Class {frame}",
+               f"{ind}    Inherits VbaProcedure", ""]
+        out.append(f"{ind}    Private ReadOnly VbaOwner As {module_class}")
+        for low in sorted(self.variables, key=lambda k: self.variables[k].lower()):
+            name = self.variables[low]
+            suffix = "()" if low in self.arrays else ""
+            scope = "Public" if (low in {q.lower() for q in p.params} or
+                                 (p.kind == "Function" and low == p.name.lower())) else "Private"
+            out.append(f"{ind}    {scope} {vb_ident(name)}{suffix} As VbaValue")
+        out += ["", f"{ind}    Public Sub New(owner As {module_class})",
+                f"{ind}        MyBase.New(owner.Book)",
+                f"{ind}        VbaOwner = owner",
+                f"{ind}    End Sub"]
+        for low, name in sorted(self.sheets_used.items()):
+            if low in self.variables:
+                continue
+            out += ["", f"{ind}    Private ReadOnly Property {name} As Worksheet",
+                    f"{ind}        Get",
+                    f'{ind}            Return VbaSheet("{name}")',
+                    f"{ind}        End Get",
+                    f"{ind}    End Property"]
+
+        body_lines: list[str] = []
+        blocks = p.blocks
+        methods: list[list[str]] = []
+        for bi, block in enumerate(blocks):
+            in_label = block.label is not None
+            lines = []
+            for no, line in block.lines:
+                lines.append(self.emit_line(line, in_label))
+            last = self._last_statement(block)
+            nxt = blocks[bi + 1] if bi + 1 < len(blocks) else None
+            ends = last in ("return", "exit sub", "exit function")
+            if not in_label:
+                if nxt is not None and not ends:
+                    raise ConversionError(
+                        f"{self.where}: {p.name}: the procedure body falls through into label "
+                        f"{nxt.label} (missing Exit Sub)")
+                body_lines = lines
+            else:
+                if not ends:
+                    if nxt is not None:
+                        lines.append(f"    {self.label_methods[nxt.label.lower()]}()  ' VBA falls through into the next label")
+                    else:
+                        self.needs_exit = True
+                        lines.append("    Throw New VbaExitProcedure()  ' reaching End Sub inside a GoSub block ends the procedure")
+                methods.append([f"{ind}    ' ---- GoSub block '{block.label}:' (VBA line {block.lines[0][0] - 1 if block.lines else '?'})",
+                                f"{ind}    Private Sub {self.label_methods[block.label.lower()]}()"] +
+                               [f"{ind}    {l}" if l.strip() else "" for l in lines] +
+                               [f"{ind}    End Sub"])
+
+        out += ["", f"{ind}    ' ---- procedure body (VBA line {p.header_line})",
+                f"{ind}    Public Sub VbaExecute()"]
+        if self.needs_exit:
+            out.append(f"{ind}        Try")
+            out += [f"{ind}        {l}" if l.strip() else "" for l in body_lines]
+            out += [f"{ind}        Catch VbaExitProcedure As VbaExitProcedure",
+                    f"{ind}            ' Exit Sub executed inside a GoSub block",
+                    f"{ind}        End Try"]
+        else:
+            out += [f"{ind}    {l}" if l.strip() else "" for l in body_lines]
+        out.append(f"{ind}    End Sub")
+        for m in methods:
+            out.append("")
+            out += m
+        out += ["", f"{ind}End Class"]
+        return out
+
+
+def safe_ident(text: str) -> str:
+    s = re.sub(r"\W", "_", text)
+    return s if re.match(r"[A-Za-z]", s) else "W" + s
+
+
+def convert_module(slug: str, module_name: str, text: str, sheet_names: set[str], source: str):
+    where = f"vba/{slug}/{module_name}.bas"
+    procs = parse_module(text, where)
+    names = {p.name for p in procs}
+    ns = safe_ident(slug)
+    cls = safe_ident(module_name)
+    out = [
+        "' <auto-generated>",
+        f"'   Source    : {where} ({source})",
+        "'   Generator : pipeline/convert_vba.py",
+        "'   Do not edit: fix the VBA source or the converter, then regenerate.",
+        "' </auto-generated>",
+        "Option Strict Off",
+        "Option Explicit On",
+        "Option Infer Off",
+        "",
+        "Imports Ssm.Vba",
+        "",
+        f"Namespace Converted.{ns}",
+        "",
+        f"    ''' <summary>VBA module {module_name} of {source}.</summary>",
+        f"    Public NotInheritable Class {cls}",
+        "        Inherits VbaModule",
+        "",
+        "        Public Sub New(book As Workbook)",
+        "            MyBase.New(book)",
+        "        End Sub",
+    ]
+    macros, warnings = [], []
+    frames = []
+    for p in procs:
+        conv = ProcedureConverter(p, names, sheet_names, where)
+        conv.analyse()
+        frame = f"{p.name}_Frame"
+        params = ", ".join(f"{vb_ident(x)} As VbaValue" for x in p.params)
+        out.append("")
+        out.append(f"        ''' <summary>VBA: {p.kind} {p.name}({', '.join(p.params)}) (line {p.header_line}).</summary>")
+        scope = "Public" if p.public else "Friend"
+        if p.kind == "Sub":
+            out.append(f"        {scope} Sub {p.name}({params})")
+        else:
+            out.append(f"        {scope} Function {p.name}({params}) As VbaValue")
+        out.append(f"            Dim frame As New {frame}(Me)")
+        for x in p.params:
+            out.append(f"            frame.{vb_ident(x)} = {vb_ident(x)}")
+        out.append("            frame.VbaExecute()")
+        if p.kind == "Function":
+            out.append(f"            Return frame.{vb_ident(p.name)}")
+            out.append("        End Function")
+        else:
+            out.append("        End Sub")
+        frames.append(conv.emit_frame(cls, "        "))
+        warnings += [f"{where}: {p.name}: {w}" for w in conv.warnings]
+        if p.kind == "Sub" and p.public and not p.params:
+            macros.append(p.name)
+    for f in frames:
+        out.append("")
+        out += f
+    out += ["", "    End Class", "", "End Namespace", ""]
+    return "\n".join(out), ns, cls, macros, warnings
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--vba", type=Path, default=ROOT / "vba")
+    ap.add_argument("--workbooks", type=Path, default=ROOT / "data" / "workbooks")
+    ap.add_argument("--out", type=Path, default=ROOT / "SsmCli" / "Converted")
+    args = ap.parse_args(argv)
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    for old in args.out.rglob("*.vb"):
+        old.unlink()
+
+    registry = []
+    failures = 0
+    for vba_dir in sorted(p for p in args.vba.iterdir() if p.is_dir()):
+        slug = vba_dir.name
+        manifest_path = args.workbooks / slug / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+        sheet_names = {s["codeName"] for s in manifest.get("sheets", []) if s.get("codeName")}
+        source = manifest.get("source", slug)
+        for bas in sorted(vba_dir.glob("*.bas")):
+            text = bas.read_text(encoding="utf-8")
+            if not code_text_any(text):
+                continue
+            try:
+                code, ns, cls, macros, warnings = convert_module(slug, bas.stem, text, sheet_names, source)
+            except ConversionError as exc:
+                print(f"FAIL  {exc}")
+                failures += 1
+                continue
+            target = args.out / slug / f"{bas.stem}.vb"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(code, encoding="utf-8")
+            for w in warnings:
+                print(f"      warning: {w}")
+            for m in macros:
+                registry.append((slug, bas.stem, m, ns, cls))
+            print(f"ok    {bas.relative_to(ROOT)} -> {target.relative_to(ROOT)} macros={macros}")
+
+    lines = [
+        "' <auto-generated> by pipeline/convert_vba.py -- do not edit.",
+        "Option Strict On",
+        "Option Explicit On",
+        "",
+        "Imports Ssm.Vba",
+        "",
+        "Namespace Converted",
+        "",
+        "    ''' <summary>Macros available to the command-line runner, per workbook slug.</summary>",
+        "    Public Module MacroRegistry",
+        "",
+        "        Public ReadOnly Property Macros As IReadOnlyList(Of MacroInfo) = New MacroInfo() {",
+    ]
+    entries = [f'            New MacroInfo("{s}", "{mod}", "{m}", Sub(book) Call New {ns}.{cls}(book).{m}())'
+               for s, mod, m, ns, cls in registry]
+    lines.append(",\n".join(entries))
+    lines += ["        }", "", "    End Module", "", "End Namespace", ""]
+    (args.out / "MacroRegistry.vb").write_text("\n".join(lines), encoding="utf-8")
+    print(f"registry: {len(registry)} macro(s) -> {(args.out / 'MacroRegistry.vb').relative_to(ROOT)}")
+    return 1 if failures else 0
+
+
+def code_text_any(text: str) -> bool:
+    for line in text.splitlines():
+        if ATTRIBUTE_RE.match(line):
+            continue
+        if code_text(line):
+            return True
+    return False
+
+
+if __name__ == "__main__":
+    sys.exit(main())

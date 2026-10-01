@@ -1,0 +1,74 @@
+{
+  "source": "excel/6 SSM_ppm.xls",
+  "slug": "SSM_ppm",
+  "macros": [
+    {
+      "module": "Module2",
+      "name": "ppm"
+    }
+  ],
+  "activeSheet": "Sheet1",
+  "limits": {
+    "maxRows": 65536,
+    "maxCols": 256
+  },
+  "sheets": [
+    {
+      "name": "Run",
+      "codeName": "Sheet1",
+      "codeNameInferred": false,
+      "file": "sheets/Run.csv",
+      "rows": 22,
+      "cols": 7
+    },
+    {
+      "name": "Outputs",
+      "codeName": "Sheet4",
+      "codeNameInferred": false,
+      "file": "sheets/Outputs.csv",
+      "rows": 170,
+      "cols": 21
+    },
+    {
+      "name": "Figures",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Figures.csv",
+      "rows": 0,
+      "cols": 0
+    },
+    {
+      "name": "Weather",
+      "codeName": "Sheet2",
+      "codeNameInferred": false,
+      "file": "sheets/Weather.csv",
+      "rows": 1105,
+      "cols": 6
+    },
+    {
+      "name": "Crops",
+      "codeName": "Sheet5",
+      "codeNameInferred": false,
+      "file": "sheets/Crops.csv",
+      "rows": 34,
+      "cols": 13
+    },
+    {
+      "name": "DOY",
+      "codeName": "Sheet9",
+      "codeNameInferred": false,
+      "file": "sheets/DOY.csv",
+      "rows": 67,
+      "cols": 13
+    },
+    {
+      "name": "Help",
+      "codeName": "Sheet3",
+      "codeNameInferred": false,
+      "file": "sheets/Help.csv",
+      "rows": 248,
+      "cols": 3
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,93 @@
+{
+  "source": "excel/my_nlm_Z_wht_009.xls",
+  "slug": "my_nlm_Z_wht_009",
+  "macros": [
+    {
+      "module": "Module2",
+      "name": "nlm"
+    }
+  ],
+  "activeSheet": "Sheet6",
+  "limits": {
+    "maxRows": 65536,
+    "maxCols": 256
+  },
+  "sheets": [
+    {
+      "name": "Sheet1",
+      "codeName": "Sheet6",
+      "codeNameInferred": true,
+      "file": "sheets/Sheet1.csv",
+      "rows": 170,
+      "cols": 5
+    },
+    {
+      "name": "Run",
+      "codeName": "Sheet1",
+      "codeNameInferred": false,
+      "file": "sheets/Run.csv",
+      "rows": 76,
+      "cols": 10
+    },
+    {
+      "name": "Outputs",
+      "codeName": "Sheet4",
+      "codeNameInferred": false,
+      "file": "sheets/Outputs.csv",
+      "rows": 170,
+      "cols": 56
+    },
+    {
+      "name": "Figures",
+      "codeName": "Sheet8",
+      "codeNameInferred": true,
+      "file": "sheets/Figures.csv",
+      "rows": 37,
+      "cols": 13
+    },
+    {
+      "name": "Weather",
+      "codeName": "Sheet2",
+      "codeNameInferred": false,
+      "file": "sheets/Weather.csv",
+      "rows": 2022,
+      "cols": 6
+    },
+    {
+      "name": "Soils",
+      "codeName": "Sheet7",
+      "codeNameInferred": false,
+      "file": "sheets/Soils.csv",
+      "rows": 24,
+      "cols": 3
+    },
+    {
+      "name": "Crops",
+      "codeName": "Sheet5",
+      "codeNameInferred": false,
+      "file": "sheets/Crops.csv",
+      "rows": 53,
+      "cols": 14
+    },
+    {
+      "name": "DOY",
+      "codeName": "Sheet9",
+      "codeNameInferred": false,
+      "file": "sheets/DOY.csv",
+      "rows": 67,
+      "cols": 13
+    },
+    {
+      "name": "Help",
+      "codeName": "Sheet3",
+      "codeNameInferred": false,
+      "file": "sheets/Help.csv",
+      "rows": 248,
+      "cols": 3
+    }
+  ],
+  "warnings": [
+    "code name of sheet 'Sheet1' inferred as Sheet6 (ambiguous)",
+    "code name of sheet 'Figures' inferred as Sheet8 (ambiguous)"
+  ]
+}

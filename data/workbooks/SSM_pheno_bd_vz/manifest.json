@@ -1,0 +1,66 @@
+{
+  "source": "excel/3 SSM_pheno_bd_vz.xls",
+  "slug": "SSM_pheno_bd_vz",
+  "macros": [
+    {
+      "module": "Module2",
+      "name": "Pheno_vz"
+    }
+  ],
+  "activeSheet": "Sheet1",
+  "limits": {
+    "maxRows": 65536,
+    "maxCols": 256
+  },
+  "sheets": [
+    {
+      "name": "Model",
+      "codeName": "Sheet1",
+      "codeNameInferred": false,
+      "file": "sheets/Model.csv",
+      "rows": 17,
+      "cols": 7
+    },
+    {
+      "name": "Outputs",
+      "codeName": "Sheet4",
+      "codeNameInferred": true,
+      "file": "sheets/Outputs.csv",
+      "rows": 176,
+      "cols": 12
+    },
+    {
+      "name": "Weather",
+      "codeName": "Sheet2",
+      "codeNameInferred": false,
+      "file": "sheets/Weather.csv",
+      "rows": 1105,
+      "cols": 6
+    },
+    {
+      "name": "Crops",
+      "codeName": "Sheet5",
+      "codeNameInferred": false,
+      "file": "sheets/Crops.csv",
+      "rows": 38,
+      "cols": 15
+    },
+    {
+      "name": "DOY",
+      "codeName": "Sheet6",
+      "codeNameInferred": false,
+      "file": "sheets/DOY.csv",
+      "rows": 67,
+      "cols": 13
+    },
+    {
+      "name": "Help",
+      "codeName": "Sheet3",
+      "codeNameInferred": false,
+      "file": "sheets/Help.csv",
+      "rows": 243,
+      "cols": 3
+    }
+  ],
+  "warnings": []
+}

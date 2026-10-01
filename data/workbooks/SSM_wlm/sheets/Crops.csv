@@ -1,0 +1,42 @@
+
+
+
+
+CROP:,Wheat,,,,CROP:,Wheat,,CROP:,Chickpea,,CROP:,Soybean
+Cultivar:  ,Tajan,,,,Cultivar:  ,Tajan,,Cultivar:  ,Hashem,,Culivar,MG III- Will.
+TBD = ,0,oC,,,TBD = ,0,,TBD = ,2,,TBD = ,7
+TP1D = ,24,oC,,,TP1D = ,24,,TP1D = ,21,,TP1D = ,27
+TP2D = ,28,oC,,,TP2D = ,28,,TP2D = ,30,,TP2D = ,34
+TCD = ,40,oC,,,TCD = ,40,,TCD = ,40,,TCD = ,45
+tuSOWEMR = ,140,oC,,,tuSOWEMR = ,140,,tuSOWEMR = ,70,,tuSOWEMR = ,70
+tuEMRTLM = ,724,oC,,,tuEMRTLM = ,724,,tuEMRTLM = ,1590,,tuEMRTLM = ,940
+tuTLGBSG = ,446,oC,,,tuTLGBSG = ,446,,tuTLGBSG = ,100,,tuTLGBSG = ,190
+tuBSGTSG = ,588,oC,,,tuBSGTSG = ,588,,tuBSGTSG = ,450,,tuBSGTSG = ,700
+tuTSGMAT = ,285,oC,,,tuTSGMAT = ,285,,tuTSGMAT = ,100,,tuTSGMAT = ,240
+
+phyl = ,112,oC / leaf,,,phyl = ,112,,phyl = ,46,,phyl = ,45
+PLACON = ,1,-,,,PLACON = ,1,,PLACON = ,1,,PLACON = ,1
+PLAPOW = ,2.4640000000000004,-,,,PLAPOW = ,2.4640000000000004,,PLAPOW = ,2.158,,PLAPOW = ,3.11
+SLA = ,0.021,m2 /g,,,SLA = ,0.021,,SLA = ,0.021,,SLA = ,0.025
+
+TBRUE = ,0,oC,,,TBRUE = ,0,,TBRUE = ,2,,TBRUE = ,10
+TP1RUE = ,15,oC,,,TP1RUE = ,15,,TP1RUE = ,14,,TP1RUE = ,20
+TP2RUE = ,22,oC,,,TP2RUE = ,22,,TP2RUE = ,30,,TP2RUE = ,30
+TCRUE = ,35,oC,,,TCRUE = ,35,,TCRUE = ,38,,TCRUE = ,40
+KPAR = ,0.65,-,,,KPAR = ,0.65,,KPAR = ,0.65,,KPAR = ,0.65
+IRUE = ,2.2,g / MJ,,,IRUE = ,2.2,,IRUE = ,1.8,,IRUE = ,2
+
+FLF1A = ,0.6,g/g,,,FLF1A = ,0.6,,FLF1A = ,0.53,,FLF1A = ,0.7
+FLF1B =,0.3,g/g,,,FLF1B =,0.3,,FLF1B =,0.3,,FLF1B =,0.4
+WTOPL = ,160,g / m2,,,WTOPL = ,160,,WTOPL = ,180,,WTOPL = ,150
+FLF2 = ,0.1,g / g,,,FLF2 = ,0.1,,FLF2 = ,0.13,,FLF2 = ,0.1
+FRTRL = ,0.22,-,,,FRTRL = ,0.22,,FRTRL = ,0.22,,FRTRL = ,0.22
+GCC = ,1,-,,,GCC = ,1,,GCC = ,1,,GCC = ,0.77
+
+iDEPORT = ,200,mm,,,iDEPORT = ,200,,DEPORT = ,200,,DEPORT = ,200
+MEED = ,1000,mm,,,MEED = ,1000,,EED = ,1000,,EED = ,1000
+GRTDP = ,10,mm/day,,,GRTDP = ,10,,GRTDP = ,10,,GRTDP = ,10
+TEC = ,5.8,Pa,,,TEC = ,5.8,,TEC = ,5,,TEC = ,4.5
+WSSG = ,0.3,-,,,WSSG = ,0.3,,WSSG = ,0.3,,WSSG = ,0.3
+WSSL = ,0.4,-,,,WSSL = ,0.4,,WSSL = ,0.4,,WSSL = ,0.4
+WSSD = ,0.4,-,,,WSSD = ,0.4,,WSSD = ,0.4,,WSSD = ,0

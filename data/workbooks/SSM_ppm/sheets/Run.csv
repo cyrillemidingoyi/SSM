@@ -1,0 +1,22 @@
+A simple crop model for potential production conditions
+"Ref: Modeling Physiology of Crop Development, Growth and Yield (2012) Soltani & Sinclair"
+"Contact us: afsoltani@yahoo.com, Thomas_Sinclair@ncsu.edu"
+
+MANAGEMENT INPUTS:,,,,,SUMMARY OUTPUTS:
+
+Sowing year:,2005,,,,Phenology:
+Sowing DOY:,350,,,,Days to emergence:,11
+Sowing density (#.m-2):,300,,,,Days to termin. Leaf growth:,94
+,,,,,Days to beg. seed growth:,124
+,,,,,Days to termin. seed growth:,155
+,,,,,Days to maturity:,168
+
+,,,,,Growth:
+,,,,,Maximum LAI:,5.1526302973972475
+,,,,,LAI at beg. seed growth:,5.134257663234984
+,,,,,Crop mass at beg. Seed growth (g.m-2):,709.0884095482754
+
+,,,,,Yield:
+,,,,,Total crop mass (g.m-2):,1154.8076531110516
+,,,,,Grain yield (g.m-2):,588.448726572778
+,,,,,Harvest index (%):,50.956427677587456

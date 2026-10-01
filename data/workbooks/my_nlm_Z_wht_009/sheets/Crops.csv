@@ -1,0 +1,53 @@
+,,,,,,,''PLAPOW = (-0.0015 * PDEN + 3.54)  'Valid for (100<pden<500-wheat)
+
+
+
+CROP:,Wheat,,,,CROP:,Wheat,,CROP:,Chickpea,,CROP:,Soybean
+Cultivar:  ,Tajan,,,,Cultivar:  ,Tajan,,Cultivar:  ,Hashem,,Culivar,MG III- Will.
+TBD = ,0,oC,,,TBD = ,0,,TBD = ,2,,TBD = ,7
+TP1D = ,24,oC,,,TP1D = ,24,,TP1D = ,21,,TP1D = ,27
+TP2D = ,28,oC,,,TP2D = ,28,,TP2D = ,30,,TP2D = ,34
+TCD = ,40,oC,,,TCD = ,40,,TCD = ,40,,TCD = ,45
+tuSOWEMR = ,140,oC,,,tuSOWEMR = ,140,,tuSOWEMR = ,70,,tuSOWEMR = ,70
+tuEMRTLM = ,724,oC,,,tuEMRTLM = ,724,tlg=booting-100 gdd,tuEMRTLM = ,1590,tlg=R3,tuEMRTLM = ,940,tlg=R3
+tuTLGBSG = ,446,oC,,,tuTLGBSG = ,446,bsg=ant+120 gdd,tuTLGBSG = ,100,bsg=R5,tuTLGBSG = ,190,bsg=R5
+tuBSGTSG = ,588,oC,,,tuBSGTSG = ,588,tsg=pm-35 gdd,tuBSGTSG = ,450,tsg=R7+100 gdd,tuBSGTSG = ,700,tsg=R7
+tuTSGMAT = ,285,oC,,,tuTSGMAT = ,285,har=pm+250 gdd,tuTSGMAT = ,100,har=R8,tuTSGMAT = ,240,har=R8
+
+phyl = ,112,oC / leaf,,,phyl = ,112,,phyl = ,46,,phyl = ,45
+PLACON = ,1,-,,,PLACON = ,1,,PLACON = ,1,,PLACON = ,1
+PLAPOW = ,2.4640000000000004,-,,,PLAPOW = ,2.4640000000000004,,PLAPOW = ,2.158,b=-0.0044*den+2.29,PLAPOW = ,3.11
+SLA = ,0.021,m2 /g,,,SLA = ,0.021,,SLA = ,0.021,,SLA = ,0.025
+
+TBRUE = ,0,oC,,,TBRUE = ,0,,TBRUE = ,2,,TBRUE = ,10
+TP1RUE = ,15,oC,,,TP1RUE = ,15,,TP1RUE = ,14,,TP1RUE = ,20
+TP2RUE = ,22,oC,,,TP2RUE = ,22,,TP2RUE = ,30,,TP2RUE = ,30
+TCRUE = ,35,oC,,,TCRUE = ,35,,TCRUE = ,38,,TCRUE = ,40
+KPAR = ,0.65,-,,,KPAR = ,0.65,,KPAR = ,0.65,,KPAR = ,0.65
+IRUE = ,2.2,g / MJ,,,IRUE = ,2.2,,IRUE = ,1.8,,IRUE = ,2
+
+FLF1A = ,0.6,g/g,,,FLF1A = ,0.6,,FLF1A = ,0.53,,FLF1A = ,0.7
+FLF1B =,0.3,g/g,,,FLF1B =,0.3,,FLF1B =,0.3,,FLF1B =,0.4
+WTOPL = ,160,g / m2,,,WTOPL = ,160,,WTOPL = ,180,,WTOPL = ,150
+FLF2 = ,0.1,g / g,,,FLF2 = ,0.1,,FLF2 = ,0.13,,FLF2 = ,0.1
+FRTRL = ,0.22,-,,,FRTRL = ,0.22,,FRTRL = ,0.22,,FRTRL = ,0.22
+GCC = ,1,-,,,GCC = ,1,,GCC = ,1,,GCC = ,0.77
+
+iDEPORT = ,200,mm,,,iDEPORT = ,200,,DEPORT = ,200,,DEPORT = ,200
+MEED = ,1000,mm,,,MEED = ,1000,,EED = ,1000,,EED = ,1000
+GRTDP = ,10,mm/day,,,GRTDP = ,10,,GRTDP = ,10,,GRTDP = ,10
+TEC = ,5.8,Pa,,,TEC = ,5.8,,TEC = ,5,,TEC = ,4.5
+WSSG = ,0.3,-,,,WSSG = ,0.3,,WSSG = ,0.3,,WSSG = ,0.3
+WSSL = ,0.4,-,,,WSSL = ,0.4,,WSSL = ,0.4,,WSSL = ,0.4
+WSSD = ,0.4,-,,,WSSD = ,0.4,,WSSD = ,0.4,,WSSD = ,0
+
+SLNG = ,1.5,g m-2,,,SLNG = ,1.5,,SLNG = ,2.3,,SLNG = ,2.5
+SLNS = ,0.4,g.m-2,,,SLNS = ,0.4,,SLNS = ,0.78,,SLNS = ,0.8
+SNCG = ,0.015,g.g-1,,,SNCG = ,0.015,,SNCG = ,0.025,,SNCG = ,0.02
+SNCS =,0.005,g.g-1,,,SNCS =,0.005,,SNCS =,0.0078,,SNCS =,0.005
+GNC = ,0.015,g.g-1,,,GNC = ,0.015,,GNC = ,0.043,,GNC = ,0.065
+MXNUP = ,0.25,g.m-2.d-1,,,MXNUP = ,0.25,,MXNUP = ,0.45,,MXNUP = ,0.6
+
+,,oC,,,,,,tuBNF = ,280,,tuBNF = ,100
+,,-,,,,,,WSSN = ,0.5,,WSSN = ,0.5
+,,gN.m-2,,,,,,SNAVL = ,5,,SNAVL = ,5

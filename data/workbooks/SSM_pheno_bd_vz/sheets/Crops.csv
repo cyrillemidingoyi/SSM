@@ -1,0 +1,38 @@
+
+
+
+
+
+
+
+
+
+CROP:,Wheat,,,,CROP:,Wheat,,,CROP:,Chickpea,,,CROP:,Soybean
+Culivar,Tajan,,,,Culivar,Tajan,,,Culivar,Hashem,,,Culivar,MG III
+TBD = ,0,,,,TBD = ,0,,,TBD = ,2,,,TBD = ,7
+TP1D = ,24,,,,TP1D = ,24,,,TP1D = ,21,,,TP1D = ,27
+TP2D = ,28,,,,TP2D = ,28,,,TP2D = ,30,,,TP2D = ,34
+TCD = ,37,,,,TCD = ,37,,,TCD = ,40,,,TCD = ,45
+
+vzres = ,1,"1=yes, 0=no",,,vzres = ,1,,,vzres = ,0,,,vzres = ,0
+bdBRV = ,5.8,,,,bdBRV = ,5.8,,,bdBRV = ,0,,,bdBRV = ,0
+bdTRV = ,22.5,,,,bdTRV = ,22.5,,,bdTRV = ,0,,,bdTRV = ,0
+TBVER = ,-1,,,,TBVER = ,-1,,,TBVER = ,0,,,TBVER = ,0
+TP1VER = ,0,,,,TP1VER = ,0,,,TP1VER = ,0,,,TP1VER = ,0
+TP2VER =,8,,,,TP2VER =,8,,,TP2VER =,0,,,TP2VER =,0
+TCVER =,12,,,,TCVER =,12,,,TCVER =,0,,,TCVER =,0
+VDSAT = ,30,,,,VDSAT = ,30,,,VDSAT = ,0,,,VDSAT = ,0
+vsen = ,0.002,,,,vsen = ,0.002,,,vsen = ,0,,,vsen = ,0
+
+ppres = ,1,"1=LDP, 2=SDP",,,ppres = ,1,,,ppres = ,1,,,ppres = ,2
+bdBRP = ,5.8,,,,bdBRP = ,5.8,,,bdBRP = ,5,,,bdBRP = ,4
+bdTRP = ,22.5,,,,bdTRP = ,22.5,,,bdTRP = ,36,,,bdTRP = ,67
+SABH = ,6,,,,SABH = ,6,,,SABH = ,4,,,SABH = ,6
+cpp = ,14,,,,cpp = ,14,,,cpp = ,18,,,cpp = ,13.4
+ppsen = ,0.17,,,,ppsen = ,0.17,,,ppsen = ,0.12,,,ppsen = ,0.285
+
+bdSOWEMR = ,5.8,,,,bdSOWEMR = ,5.8,,,bdSOWEMR = ,5,,,bdSOWEMR = ,4
+bdEMRTLM = ,29.2,,,,bdEMRTLM = ,29.2,,,bdEMRTLM = ,36,,,bdEMRTLM = ,25
+bdTLMBSG = ,16.7,,,,bdTLMBSG = ,16.7,,,bdTLMBSG = ,5,,,bdTLMBSG = ,8
+bdBSGTSG  =,22.7,,,,bdBSGTSG  =,22.7,,,bdBSGTSG  =,24,,,bdBSGTSG  =,34
+bdTSGMAT = ,11.9,,,,bdTSGMAT = ,11.9,,,bdTSGMAT = ,5,,,bdTSGMAT = ,12

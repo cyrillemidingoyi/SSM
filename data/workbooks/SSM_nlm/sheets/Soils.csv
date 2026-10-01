@@ -1,0 +1,24 @@
+
+
+
+
+
+Soil Inputs:,Value,Unit
+Soil depth:,1200,mm
+Top layer thickness:,600,mm
+Soil albedo:,0.13,-
+Curve number:,79,-
+Drainage factor:,0.5,-
+Saturation:,0.36,cm.cm-1
+Drained upper limit:,0.264,cm.cm-1
+Extractable soil water:,0.13,cm.cm-1
+
+Mosture avail. index - top layer:,0.9,-
+Mosture avail. index - soil profile:,0.9,-
+
+Coarse fraction:,0,%
+Bulk density:,1.35,g.cm-3
+Organic N:,0.08,%
+Frac. Org. N avail. for mineralization:,0.1,-
+NO3 content in top layer:,15,ppm=mg.kg-1
+NH4 content in top layer: ,1.8,ppm=mg.kg-1

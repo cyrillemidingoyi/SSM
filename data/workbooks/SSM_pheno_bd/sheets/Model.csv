@@ -1,0 +1,17 @@
+A phenology model based on response to temperature and photoperiod
+"Ref: Modeling Physiology of Crop Development, Growth and Yield (2012) Soltani & Sinclair"
+"Contact us: afsoltani@yahoo.com, Thomas_Sinclair@ncsu.edu"
+
+INPUTS:,,,,,OUTPUTS:
+Management:,,,,,Phenology:
+Latitude (o) = ,36.85,,,,Days to emergence:,5
+Sowing year = ,2005,,,,Days to beginning response to photoperiod:,5
+Sowing DOY = ,170,,,,Days to termination response to photoperiod:,102
+,,,,,Days to termination leaf growth on mainstem:,58
+* South latitudes should be negative,,,,,Days to beginning seed growth:,69
+,,,,,Days to termination seed growth:,107
+"1. I/O in ""Model""",,,,,Days to maturity:,122
+"2. Weather data in ""Weather"""
+"3. Daily outputs in ""Outputs"""
+
+"Clear ""Outputs"" before run."

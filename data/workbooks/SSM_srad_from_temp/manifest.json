@@ -1,0 +1,34 @@
+{
+  "source": "excel/5 SSM_srad_from_temp.xls",
+  "slug": "SSM_srad_from_temp",
+  "macros": [
+    {
+      "module": "Module2",
+      "name": "Srad_temp"
+    }
+  ],
+  "activeSheet": "Sheet1",
+  "limits": {
+    "maxRows": 65536,
+    "maxCols": 256
+  },
+  "sheets": [
+    {
+      "name": "Srad",
+      "codeName": "Sheet1",
+      "codeNameInferred": true,
+      "file": "sheets/Srad.csv",
+      "rows": 280,
+      "cols": 11
+    },
+    {
+      "name": "Help",
+      "codeName": "Sheet2",
+      "codeNameInferred": false,
+      "file": "sheets/Help.csv",
+      "rows": 0,
+      "cols": 0
+    }
+  ],
+  "warnings": []
+}

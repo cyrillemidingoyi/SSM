@@ -1,0 +1,16 @@
+# .NET build outputs
+SsmCli/bin/
+SsmCli/obj/
+publish/
+
+# CLI run outputs
+output/
+runs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Excel lock files
+~$*

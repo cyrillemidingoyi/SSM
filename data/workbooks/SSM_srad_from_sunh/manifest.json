@@ -1,0 +1,34 @@
+{
+  "source": "excel/4 SSM_srad_from_sunh.xls",
+  "slug": "SSM_srad_from_sunh",
+  "macros": [
+    {
+      "module": "Module2",
+      "name": "Srad_sunh"
+    }
+  ],
+  "activeSheet": "Sheet1",
+  "limits": {
+    "maxRows": 65536,
+    "maxCols": 256
+  },
+  "sheets": [
+    {
+      "name": "Srad",
+      "codeName": "Sheet1",
+      "codeNameInferred": false,
+      "file": "sheets/Srad.csv",
+      "rows": 280,
+      "cols": 10
+    },
+    {
+      "name": "Help",
+      "codeName": "Sheet2",
+      "codeNameInferred": false,
+      "file": "sheets/Help.csv",
+      "rows": 191,
+      "cols": 5
+    }
+  ],
+  "warnings": []
+}

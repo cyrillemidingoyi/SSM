@@ -1,0 +1,42 @@
+{
+  "source": "excel/1 SSM_tu_calc.xls",
+  "slug": "SSM_tu_calc",
+  "macros": [
+    {
+      "module": "Module2",
+      "name": "tt_calc"
+    }
+  ],
+  "activeSheet": "Sheet1",
+  "limits": {
+    "maxRows": 65536,
+    "maxCols": 256
+  },
+  "sheets": [
+    {
+      "name": "Sheet1",
+      "codeName": "Sheet1",
+      "codeNameInferred": false,
+      "file": "sheets/Sheet1.csv",
+      "rows": 299,
+      "cols": 11
+    },
+    {
+      "name": "Sheet2",
+      "codeName": "Sheet2",
+      "codeNameInferred": false,
+      "file": "sheets/Sheet2.csv",
+      "rows": 101,
+      "cols": 12
+    },
+    {
+      "name": "DOY",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/DOY.csv",
+      "rows": 67,
+      "cols": 13
+    }
+  ],
+  "warnings": []
+}

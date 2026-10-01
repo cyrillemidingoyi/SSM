@@ -1,0 +1,4 @@
+{
+  "_comment": "Workbooks whose cached Excel results do not match their current inputs. Differences are reported but do not fail the regression. Re-run the macro in Excel, re-extract, and remove the entry.",
+  "SSM_nlm_layer": "Outputs/Run results predate an edit of the inputs: Excel GLAI exceeds (PLA2-PLA1)*PDEN/10000 from the first day after emergence, which the macro cannot produce with the stored parameters (the p-code matches the source)."
+}
