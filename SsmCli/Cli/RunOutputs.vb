@@ -65,8 +65,11 @@ Namespace Cli
                 End If
             End If
             If sheetName Is Nothing Then
-                ' Outputs: SSM workbooks; YearlyO: SSM-iCrop2 (one row per scenario and year).
-                sheetName = DefaultTables.FirstOrDefault(Function(name) book.HasSheet(name))
+                ' First table of DefaultTables in which this run wrote data rows:
+                ' Outputs (SSM), DailyO (daily journal of the iCrop workbooks, only
+                ' written for some settings), YearlyO (one row per scenario and year).
+                sheetName = DefaultTables.FirstOrDefault(
+                    Function(name) book.HasSheet(name) AndAlso book.Sheet(name).WrittenCells().Any(Function(c) c.Row > 1))
                 If sheetName Is Nothing Then Return Nothing
             End If
             Dim ws = CellReferences.FindSheet(book, sheetName)
@@ -82,8 +85,8 @@ Namespace Cli
             Return New OutputTable(ws, headerRow)
         End Function
 
-        ''' <summary>Daily table used when --table is not given, first one present.</summary>
-        Public Shared ReadOnly DefaultTables As String() = {"Outputs", "YearlyO"}
+        ''' <summary>Tables used when --table is not given: the first one the run wrote into.</summary>
+        Public Shared ReadOnly DefaultTables As String() = {"Outputs", "DailyO", "YearlyO"}
 
         ''' <summary>Key columns added in front of the selected variables.</summary>
         Public Shared ReadOnly KeyNames As String() = {"sName", "Yr", "Year", "Pyear", "DOY", "Pdoy", "DAP"}

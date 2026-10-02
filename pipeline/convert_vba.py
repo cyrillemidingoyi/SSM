@@ -56,7 +56,8 @@ VBA_KEYWORDS = {k.lower() for k in """
     Empty Null Me With GoTo On Error Resume Like Eqv Imp Rem ByVal ByRef Optional ParamArray
 """.split()}
 
-VBA_BUILTINS = {k.lower() for k in "Sin Cos Tan Atn Sqr Exp Log Abs Sgn Int Fix".split()}
+VBA_BUILTINS = {k.lower() for k in """Sin Cos Tan Atn Sqr Exp Log Abs Sgn Int Fix
+    UCase LCase Trim LTrim RTrim Len Left Right Mid InStr CStr CDbl CLng CInt Val IsEmpty IsNumeric""".split()}
 
 # Excel/VBA objects the runtime does not emulate.
 UNSUPPORTED_OBJECTS = {k.lower() for k in """
@@ -71,9 +72,10 @@ OBJECT_MAP = {
     "activesheet": "VbaActiveSheet",
     "workbooks": "VbaWorkbooks",
     "worksheets": "VbaActiveWorkbook.Worksheets",
+    "worksheetfunction": "VbaWorksheetFunction",
 }
 
-UNSUPPORTED_STATEMENTS = {"goto", "on", "with", "const", "static", "select", "resume", "null"}
+UNSUPPORTED_STATEMENTS = {"goto", "on", "with", "const", "static", "resume", "null"}
 
 VBNET_KEYWORDS = {k.lower() for k in """
     AddHandler AddressOf Alias And AndAlso As Boolean ByRef Byte ByVal Call Case Catch CBool
@@ -237,6 +239,11 @@ class ProcedureConverter:
                 toks = code_part(tokenize(line))
                 self._check_statement(toks, no)
                 self._collect(toks, no)
+        for block in self.proc.blocks:
+            for no, line in block.lines:
+                toks = code_part(tokenize(line))
+                self._check_member_access(toks, no)
+                self._check_calls(toks, no)
         for low, label in self.labels.items():
             name = label
             if low in self.variables or low in VBNET_KEYWORDS or low in RESERVED_MEMBERS or low in VBA_BUILTINS:
@@ -259,6 +266,31 @@ class ProcedureConverter:
                 raise ConversionError(f"{self.where}:{no}: '{t.text}' is not supported by the converter")
             if low in UNSUPPORTED_OBJECTS:
                 raise ConversionError(f"{self.where}:{no}: object '{t.text}' is not emulated by the runtime")
+
+    def _check_calls(self, toks: list[Token], no: int) -> None:
+        """`name(...)` must be an array, a VBA function of the runtime or a procedure."""
+        for i, t in enumerate(toks[:-1]):
+            if t.kind != "id" or toks[i + 1].text != "(" or (i and toks[i - 1].text in (".", "gosub")):
+                continue
+            low = t.text.lower()
+            if (low in self.arrays or low in VBA_BUILTINS or low in self.module_procs or low in VBA_KEYWORDS
+                    or low in ("range", "cells") or low in OBJECT_MAP or low in self.objects):
+                continue
+            if i and toks[i - 1].text.lower() in ("redim", "dim", ","):
+                continue
+            raise ConversionError(f"{self.where}:{no}: '{t.text}(...)' is neither an array declared with ReDim/Dim, "
+                                  f"nor a VBA function known to the runtime, nor a procedure of the module")
+
+    def _check_member_access(self, toks: list[Token], no: int) -> None:
+        """`name.Member` is only valid on a worksheet, a runtime object or a Set variable."""
+        for i, t in enumerate(toks[:-1]):
+            if t.kind != "id" or toks[i + 1].text != "." or (i and toks[i - 1].text == "."):
+                continue
+            low = t.text.lower()
+            if low in self.sheet_names or re.fullmatch(r"sheet\d+", low) or low in OBJECT_MAP or low in self.objects:
+                continue
+            raise ConversionError(f"{self.where}:{no}: '{t.text}.{toks[i + 2].text if i + 2 < len(toks) else ''}': "
+                                  f"'{t.text}' is not an object known to the runtime")
 
     def _collect(self, toks: list[Token], no: int) -> None:
         first = toks[0].text.lower() if toks else ""
@@ -336,6 +368,7 @@ class ProcedureConverter:
         sig = [t for t in tokens if t.kind not in ("ws", "comment")]
         if sig and sig[0].text.lower() == "dim":
             return self._emit_dim(tokens)
+        tokens = self._rewrite_range_block(tokens)
         tokens = self._rewrite_formula(tokens)
         tokens = self._add_call_parentheses(tokens)
         out: list[str] = []
@@ -373,6 +406,70 @@ class ProcedureConverter:
                 prev_sig = t
             i += 1
         return "".join(out).rstrip()
+
+    @staticmethod
+    def _rewrite_range_block(tokens: list[Token]) -> list[Token]:
+        """Range(A.Cells(r1, c1), A.Cells(r2, c2)) -> A.CellsBlock(r1, c1, r2, c2).
+
+        A qualified X.Range(...) becomes X.CellsBlock(...). An unqualified Range
+        takes the sheet of its Cells arguments, as in a standard VBA module.
+        """
+        def split_args(toks):
+            args, depth, cur = [], 0, []
+            for t in toks:
+                if t.text == "(":
+                    depth += 1
+                elif t.text == ")":
+                    depth -= 1
+                if t.text == "," and depth == 0:
+                    args.append(cur)
+                    cur = []
+                else:
+                    cur.append(t)
+            args.append(cur)
+            return args
+
+        def as_cells(arg):
+            sig = [t for t in arg if t.kind not in ("ws", "comment")]
+            if len(sig) < 5 or sig[-1].text != ")":
+                return None
+            for k in range(len(sig) - 3, 0, -1):
+                if sig[k].kind == "id" and sig[k].text.lower() == "cells" and sig[k - 1].text == "." and sig[k + 1].text == "(":
+                    inner = sig[k + 2:-1]
+                    depth = 0
+                    for t in inner:
+                        depth += t.text == "("
+                        depth -= t.text == ")"
+                        if depth < 0:
+                            return None
+                    return "".join(t.text for t in sig[:k - 1]), "".join(t.text for t in inner)
+            return None
+
+        i = 0
+        while i < len(tokens):
+            t = tokens[i]
+            if t.kind == "id" and t.text.lower() == "range":
+                j = i + 1
+                while j < len(tokens) and tokens[j].kind == "ws":
+                    j += 1
+                if j < len(tokens) and tokens[j].text == "(":
+                    depth, k = 0, j
+                    while k < len(tokens):
+                        depth += tokens[k].text == "("
+                        depth -= tokens[k].text == ")"
+                        if depth == 0:
+                            break
+                        k += 1
+                    args = split_args(tokens[j + 1:k])
+                    cells = [as_cells(a) for a in args] if len(args) == 2 else []
+                    if len(cells) == 2 and all(cells) and cells[0][0].lower() == cells[1][0].lower():
+                        prev = next((x for x in reversed(tokens[:i]) if x.kind not in ("ws", "comment")), None)
+                        call = f"CellsBlock({cells[0][1]}, {cells[1][1]})"
+                        text = call if prev is not None and prev.text == "." else f"{cells[0][0]}.{call}"
+                        tokens = tokens[:i] + tokenize(text) + tokens[k + 1:]
+                        continue
+            i += 1
+        return tokens
 
     @staticmethod
     def _rewrite_formula(tokens: list[Token]) -> list[Token]:
@@ -456,7 +553,9 @@ class ProcedureConverter:
             return "End While"
         if low == "empty":
             return "VbaValue.Empty"
-        if low in VBA_KEYWORDS or low in VBA_BUILTINS:
+        if low in VBA_BUILTINS:
+            return vb_ident(t.text)   # CStr, CDbl... are VB.NET keywords: [CStr]
+        if low in VBA_KEYWORDS:
             return t.text
         if low in ("range", "cells"):
             return f"VbaActiveSheet.{t.text}"
@@ -478,7 +577,10 @@ class ProcedureConverter:
             if not m:
                 raise ConversionError(f"{self.where}: cannot parse declaration '{decl}'")
             name, has_bounds, bounds, typ = m.group(1, 2, 3, 4)
-            if typ and typ.lower() != "variant":
+            # Typed declarations become Variants. Harmless for String variables
+            # that only receive text (names read with .Formula); the regression
+            # against Excel checks it. Other types are reported.
+            if typ and typ.lower() not in ("variant", "string"):
                 self.warnings.append(f"'{name} As {typ}' is converted to a Variant")
             if has_bounds and bounds.strip():
                 allocations.append(f"{vb_ident(name)}({bounds.strip()})")
@@ -620,6 +722,14 @@ def convert_module(slug: str, module_name: str, text: str, sheet_names: set[str]
     ]
     macros, warnings = [], []
     frames = []
+    # Procedures called by another procedure of the module are not entry points.
+    called = set()
+    for p in procs:
+        for b in p.blocks:
+            for _, line in b.lines:
+                for t in code_part(tokenize(line)):
+                    if t.kind == "id" and t.text.lower() in {q.name.lower() for q in procs} and t.text.lower() != p.name.lower():
+                        called.add(t.text.lower())
     for p in procs:
         conv = ProcedureConverter(p, names, sheet_names, where)
         conv.analyse()
@@ -645,6 +755,9 @@ def convert_module(slug: str, module_name: str, text: str, sheet_names: set[str]
         warnings += [f"{where}: {p.name}: {w}" for w in conv.warnings]
         if p.kind == "Sub" and p.public and not p.params:
             macros.append(p.name)
+    entry = [m for m in macros if m.lower() not in called]
+    if entry:
+        macros = entry
     for f in frames:
         out.append("")
         out += f

@@ -37,6 +37,8 @@ Namespace Vba
         Public Property DisplayAlerts As VbaValue = True
         Public Property EnableEvents As VbaValue = True
 
+        Public ReadOnly Property WorksheetFunction As New VbaWorksheetFunction()
+
         Public ReadOnly Property PathSeparator As VbaValue
             Get
                 Return "\"

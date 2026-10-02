@@ -1,0 +1,39 @@
+{
+  "source": "excel/SSM-iCrop3/Climate/Lens_275_5.XLSX",
+  "slug": "Lens_275_5",
+  "external": true,
+  "sourceSize": 596180,
+  "sourceMtime": 1790925366,
+  "macros": [],
+  "activeSheet": "Data",
+  "limits": {
+    "maxRows": 1048576,
+    "maxCols": 16384
+  },
+  "sheets": [
+    {
+      "name": "Data",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Data.csv",
+      "rows": 11326,
+      "cols": 6
+    },
+    {
+      "name": "Sheet2",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Sheet2.csv",
+      "rows": 0,
+      "cols": 0
+    },
+    {
+      "name": "Sheet3",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Sheet3.csv",
+      "rows": 0,
+      "cols": 0
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "_comment": "VBA code names of sheets whose CODENAME record is missing from the .xls file, read in Excel (VBA editor, or Worksheet.CodeName). Used instead of the inference of pipeline/xls_extract.py. Format: slug -> {tab name: code name}.",
+  "my_nlm_L_wht_009": {"Sheet1": "Sheet8", "Figures": "Sheet6"},
+  "my_nlm_Z_wht_009": {"Sheet1": "Sheet8", "Figures": "Sheet6"},
+  "SSM_iLegume_april2015": {"DailyO": "Sheet4", "Figures": "Sheet6"}
+}

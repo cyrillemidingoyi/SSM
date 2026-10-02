@@ -97,6 +97,10 @@ def main(argv: list[str] | None = None) -> int:
             continue
         log = json.loads(log_path.read_text(encoding="utf-8"))
         if log["status"] != "ok":
+            if slug in known:
+                print(f"KNOWN {slug}: {log['error']['message']}")
+                print(f"      known issue: {known[slug]}")
+                continue
             print(f"FAIL  {slug}: {log['error']['message']}")
             failed += 1
             continue

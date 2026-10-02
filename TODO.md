@@ -71,3 +71,24 @@
   enregistré dans Excel. Les routines d'azote ne sont pas encore comparées à
   Excel : le classeur actuel ne simule que des conduites sans azote.
 
+## SSM-iCrop3 (`excel/SSM-iCrop3/`)
+
+- [x] Extraction des classeurs `.xlsm` et des météos de `Climate/` et du
+  dossier lui-même ; traduction de `Select Case`, `WorksheetFunction`,
+  `Range(Cells, Cells)` et des fonctions de texte.
+- [ ] `SSM_iLegume_april2015.xls` : ajouter les fichiers météo
+  `TelHadya_legW1.xls` et `TelHadya_legW0.xls` cités par la feuille Run, puis
+  relancer `pipeline/sync.sh` et retirer l'entrée de
+  `pipeline/regression_known.json`.
+- [x] `SSM_allcrop_fababean_may2020.xlsm` : 13 362 cellules identiques à
+  Excel après une nouvelle exécution de `iCrops`.
+- [x] Documentation scientifique de SSM_allcrop_fababean_may2020 et
+  comparaison avec SSM-iCrop2N (`docs/SSM_allcrop_fababean_may2020_Process_Graph.md`).
+- [ ] Faire valider par l'auteur les anomalies de
+  `docs/SSM_allcrop_fababean_may2020_issues.md` (`IRUE2` jamais utilisé, `TP2`
+  non défini pour le maïs, `StopDap` comparé au jour de l'année pour le blé :
+  démontrées), et vérifier le report de la fixation `BNF` sur un scénario de
+  légumineuse fertilisé (aussi présent dans SSM-iCrop2N).
+- [ ] Vérifier le rendu des deux graphes Mermaid de ce document (Docker
+  indisponible lors de la rédaction).
+

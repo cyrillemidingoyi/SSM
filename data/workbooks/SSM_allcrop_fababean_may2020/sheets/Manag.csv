@@ -1,0 +1,33 @@
+water = 0   for potential production,,,,Frac. Vol:,Humid,Subhumid,Dry
+water = 1   for irrigated water-limited conditions,,,,Urea - surf. Appl. ,10,15,25
+water = 2   for rainfed water-limited conditions,,,,Urea - Incorporated,2,3,5
+water = 3   for fixed irrigation at defined time(s),,,,(NH4)2SO4 - suf. Appl.,4,8,15
+,,,,(NH4)2SO4 - incorp.,1,1,2
+nitrogen = 0   for non-N-limited conditions,,,,NH4NO3 - suf. Appl.,2,4,10
+nitrogen = 2   for N-limited conditions,,,,NH4NO3 - incorp.,0,5,1
+,,,,Anhydrous NH3,1,2,3
+,,,,"Meisinger & Randall, 1991"
+
+
+
+<--- MangRowNo
+Code,,Description:,,,,,,,,,,,,100
+Rabat_NI,,0
+FixFind,Fyear,yrno,SimDoy,Fpdoy,SearchDur,StopDAP,SowTmp,SowWat,Pden,STBLW
+0,2014,1,274,336,,280,-,0.3,16.7,0
+
+nitrogen = ,2,,,water = ,4,IRGLVL
+Number of appl. = ,1,,,Number of irrig. = ,2,0
+"DAP-, CBD- or DOY-based:",3,,,"DAP-, CBD- or DOY-based:",3
+,DAP/CBD,Amount ,Frac. Vol.,DAP/CBD/DOY,Amount
+No,(-),(g/m2),(%),(-) ,(mm)
+1,76,1,7,338,0
+2,-,-,-,67,0
+3,-,-,-,0,0
+4,-,-,-,0,0
+5,-,-,-,0,0
+6,-,-,-,0,0
+7,-,-,-,0,0
+8,-,-,-,0,0
+9,-,-,-,0,0
+10,-,-,-,0,0

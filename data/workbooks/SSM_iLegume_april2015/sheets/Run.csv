@@ -1,0 +1,49 @@
+SSM-iLegume: A simple model to simulate grain legume crops. 
+"Ref: Modeling Physiology of Crop Development, Growth and Yield (2012) Soltani & Sinclair",,,2011
+This version works with multiple locations/scenarios
+MANAGEMENT and SOIL INPUTS: ,,,,,SUMMARY OUTPUTS:
+
+
+To enter management and soil inputs goto Row 43,,,,,Phenology:,,Plant N:
+Please see comments on variables names in Row 45,,,,,Days to beginning of Gremination (BG),15,Cum. leaf N (g.m-2):,1.7679061022764397
+,,,,,Days to emergence:,71,Cum. stem N (g.m-2):,0.8130912165341497
+,,,,,Days to first flower (R1):,132,Cum. vegetative N (g.m-2):,2.5809973188105895
+,,,,,Days to first pod (R3):,139,Cum. grain N (g.m-2):,2.3974760118113534
+,,,,,Days to first seed (R5):,144,Cum. total N (g.m-2):,4.978473330621943
+,,,,,Days to physiological maturity (R7):,166,Avial soil N (g.m-2): ,2
+,,,,,Days to harvest maturity (R8):,174
+,,,,,Growth:
+,,,,,Mainstem node number:,15.583695652173915
+,,,,,Maximum LAI:,1.2108119832556408
+,,,,,LAI at beg. seed growth:
+,,,,,Crop mass at beg. Seed growth (g.m-2):,295.2185849317579
+
+,,,,,Yield:
+,,,,,Total crop mass (g.m-2):,323.3714609942481
+,,,,,Grain yield (g.m-2):,71.14172141873455
+,,,,,Harvest index (%):,21.999999999999922
+,,,,,Pod yield (g m-2):,91.20733515222378
+
+,,,,,Soil water:
+,,,,,Avail. soil water at sowing (mm): ,9.045000000000002
+,,,,,Cum. rainfall (mm):,433.8
+,,,,,Cum. irrigation (mm):,0
+,,,,,Irrigation number:,0
+
+,,,,,Avail. soil water at maturity (mm):,0
+,,,,,Cum. runoff (mm):,40.13955469615794
+,,,,,Cum soil evaporation (mm):,283.6650082341847
+,,,,,Cum. transpiration (mm):,119.41794672117088
+,,,,,Cum. drainage (mm):,23.193900838200022
+
+,,,,,Evapotranspiration (mm):,403.0829549553556
+,#VALUE!,#VALUE!,,,E/ET = ,0.7037385176165971
+
+
+First row of data in weather files = ,1
+Site/Scenario Number = ,1,,,,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28
+WeatherFileName,loc,lat,VPDF,yno,FirstYear,Sdoy,FixFind,Pdoy,SearchDur,SowWat,GermiWat,PDEN,water,IRGLVL,,SOLDEP,DEP1,SALB,CN2,DRAINF,SAT,DUL,EXTR,MAI1,MAI,INSOL,U
+TelHadya_legW1.xls,"std36.1,36.9",36.1,0.75,1,1999,348,1,356,0,0,15,50,2,0.35,,1800,200,0.13,70,0.3,0.44,0.36999999999999994,0.16750000000000004,0,0.03,2,6
+TelHadya_legW0.xls,"std36.1,36.9",36.1,0.75,1,1998,331,1,331,0,0,15,50,2,0.35,,1800,200,0.13,70,0.3,0.44125000000000003,0.3712499999999999,0.1725,0.26,0.32,2,6
+TelHadya_legW0.xls,"std36.1,36.9",36.1,0.75,1,1999,348,1,356,0,0,15,50,2,0.35,,1800,200,0.13,70,0.3,0.44,0.36999999999999994,0.16750000000000004,0,0.08,2,6
+TelHadya_legW1.xls,"std36.1,36.9",36.1,0.75,1,1999,348,1,356,0,0,15,50,2,0.35,,1800,200,0.13,70,0.3,0.44,0.36999999999999994,0.16750000000000004,0,0.03,2,6

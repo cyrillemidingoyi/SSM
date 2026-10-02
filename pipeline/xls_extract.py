@@ -12,10 +12,12 @@ For every ``excel/*.xls`` workbook that contains VBA code, this script writes:
   with ``Workbooks.Open`` (weather files of SSM-iCrop2), extracted the same
   way and listed in the manifest under ``externalWorkbooks``.
 
-Workbooks are looked up in ``excel/`` and one level below (``excel/SSM-iCrop2/``).
-For a workbook in such a folder, the files of its ``Weather`` subfolder
-(``--external-dirs``) are extracted as external workbooks; ``.xls`` and
-``.xlsx`` are supported. They are re-extracted only when the source changed.
+Workbooks (``.xls`` and ``.xlsm``) are looked up in ``excel/`` and one level
+below (``excel/SSM-iCrop2/``). For a workbook in such a folder, the workbooks
+of its ``Weather`` and ``Climate`` subfolders, and the workbooks without VBA
+of the folder itself (``--external-dirs``), are extracted as external
+workbooks; ``.xls``, ``.xlsx`` and ``.xlsm`` are supported. They are
+re-extracted only when the source changed.
 
 Cell encoding in the CSV grids (lossless for what the models use):
 
@@ -147,6 +149,10 @@ def _looks_numeric(text: str) -> bool:
         return False
 
 
+CODENAMES = {k: v for k, v in json.loads((Path(__file__).with_name("codenames.json")).read_text(encoding="utf-8")).items()
+             if not k.startswith("_")} if Path(__file__).with_name("codenames.json").exists() else {}
+
+
 def _rel(path: Path) -> str:
     try:
         return path.resolve().relative_to(ROOT).as_posix()
@@ -162,6 +168,45 @@ def write_grid(rows, file: Path) -> None:
             while row and row[-1] == "":
                 row.pop()
             writer.writerow(row)
+
+
+class Book:
+    """Sheets of a workbook: .xls (xlrd) or .xlsx/.xlsm (openpyxl, cached values)."""
+
+    def __init__(self, path: Path):
+        self.xls = path.suffix.lower() == ".xls"
+        if self.xls:
+            self._book = xlrd.open_workbook(str(path), formatting_info=False)
+            self.pairs = sheet_code_names(path)
+            self.limits = {"maxRows": XLS_MAX_ROWS, "maxCols": XLS_MAX_COLS}
+        else:
+            self._book = openpyxl.load_workbook(str(path), data_only=True)
+            self.pairs = [(ws.title, ws.sheet_properties.codeName or None) for ws in self._book.worksheets]
+            self.limits = {"maxRows": XLSX_MAX_ROWS, "maxCols": XLSX_MAX_COLS}
+        self._rows: dict[str, list[list[str]]] = {}
+
+    def sheet_names(self) -> list[str]:
+        if self.xls:
+            return self._book.sheet_names()
+        return [ws.title for ws in self._book.worksheets]
+
+    def rows(self, name: str) -> list[list[str]]:
+        if name not in self._rows:
+            if self.xls:
+                sh = self._book.sheet_by_name(name)
+                self._rows[name] = [[encode_cell(sh.cell(r, c), self._book.datemode) for c in range(sh.ncols)]
+                                    for r in range(sh.nrows)]
+            else:
+                ws = self._book[name]
+                rows = [[encode_value(v) for v in row] for row in ws.iter_rows(values_only=True)]
+                while rows and not any(rows[-1]):
+                    rows.pop()
+                self._rows[name] = rows
+        return self._rows[name]
+
+    def dims(self, name: str) -> tuple[int, int]:
+        rows = self.rows(name)
+        return len(rows), max((len(r) for r in rows), default=0)
 
 
 def extract_external(path: Path, out_dir: Path) -> dict:
@@ -211,6 +256,24 @@ def extract_external(path: Path, out_dir: Path) -> dict:
     return manifest
 
 
+# Subfolders holding the workbooks opened by the macros; "." is the folder of
+# the model workbook itself (its other workbooks without VBA).
+DEFAULT_EXTERNAL_DIRS = ["Weather", "Climate", "."]
+
+_VBA_CACHE: dict[Path, bool] = {}
+
+
+def has_vba(path: Path) -> bool:
+    if path not in _VBA_CACHE:
+        if path.suffix.lower() == ".xlsx":
+            _VBA_CACHE[path] = False
+        else:
+            parser = VBA_Parser(str(path))
+            _VBA_CACHE[path] = parser.detect_vba_macros()
+            parser.close()
+    return _VBA_CACHE[path]
+
+
 def externals_of(path: Path, wb_dir: Path, external_root: Path, external_dirs: list[str]) -> list[dict]:
     """External workbooks of a workbook stored in a subfolder of excel/."""
     folder = path.parent
@@ -221,9 +284,11 @@ def externals_of(path: Path, wb_dir: Path, external_root: Path, external_dirs: l
         for f in sorted((folder / sub).glob("*")):
             if f.suffix.lower() not in (".xls", ".xlsx", ".xlsm") or f.name.startswith("~$"):
                 continue
-            out_dir = external_root / folder.name / sub / f.stem
+            if sub == "." and has_vba(f):
+                continue  # a model workbook, not a data workbook
+            out_dir = external_root / folder.name / f.stem if sub == "." else external_root / folder.name / sub / f.stem
             extract_external(f, out_dir)
-            result.append({"file": f"{sub}/{f.name}",
+            result.append({"file": f.name if sub == "." else f"{sub}/{f.name}",
                            "dir": os.path.relpath(out_dir, wb_dir).replace(os.sep, "/")})
     return result
 
@@ -231,7 +296,7 @@ def externals_of(path: Path, wb_dir: Path, external_root: Path, external_dirs: l
 def extract(path: Path, out_root: Path, vba_root: Path,
             external_root: Path | None = None, external_dirs: list[str] | None = None) -> dict | None:
     external_root = external_root or out_root.parent / "external"
-    external_dirs = external_dirs if external_dirs is not None else ["Weather"]
+    external_dirs = external_dirs if external_dirs is not None else DEFAULT_EXTERNAL_DIRS
     slug = slug_of(path)
     parser = VBA_Parser(str(path))
     if not parser.detect_vba_macros():
@@ -259,8 +324,8 @@ def extract(path: Path, out_root: Path, vba_root: Path,
 
     # Sheet tab <-> code name. Missing CODENAME records are resolved with the
     # document modules that are not attached to any other sheet.
-    book = xlrd.open_workbook(str(path), formatting_info=False)
-    pairs = sheet_code_names(path)
+    book = Book(path)
+    pairs = book.pairs
     doc_modules = sorted(
         (m[:-4] for m in modules if m.endswith(".cls") and m != "ThisWorkbook.cls"),
         key=lambda s: int(re.sub(r"\D", "", s) or 0),
@@ -269,7 +334,13 @@ def extract(path: Path, out_root: Path, vba_root: Path,
     free = [m for m in doc_modules if m not in used]
     warnings = []
     unresolved = [n for n, c in pairs if not c and n in book.sheet_names()
-                  and book.sheet_by_name(n).nrows > 0]
+                  and book.dims(n)[0] > 0]
+    # Code names read in Excel (pipeline/codenames.json) take precedence.
+    known = CODENAMES.get(slug, {})
+    pairs = [(n, c or known.get(n)) for n, c in pairs]
+    used = {c for _, c in pairs if c}
+    free = [m for m in doc_modules if m not in used]
+    unresolved = [n for n, c in pairs if not c and n in book.sheet_names() and book.dims(n)[0] > 0]
     resolved = []
     for name, code in pairs:
         inferred = False
@@ -277,7 +348,8 @@ def extract(path: Path, out_root: Path, vba_root: Path,
             code = free.pop(0)
             inferred = True
             if len(unresolved) > 1:
-                warnings.append(f"code name of sheet '{name}' inferred as {code} (ambiguous)")
+                warnings.append(f"code name of sheet '{name}' inferred as {code} (ambiguous: "
+                                f"check it in Excel and add it to pipeline/codenames.json)")
         resolved.append((name, code, inferred))
 
     wb_dir = out_root / slug
@@ -291,27 +363,21 @@ def extract(path: Path, out_root: Path, vba_root: Path,
     for name, code, inferred in resolved:
         if name not in book.sheet_names():
             continue  # chart sheet
-        sh = book.sheet_by_name(name)
+        nrows, ncols = book.dims(name)
         # Files are named after the Excel tab; the VBA code name is kept in the manifest.
         file_id = re.sub(r"[^\w.-]+", "_", name).strip("_") or (code or "sheet")
         if file_id.lower() in used_files:
             file_id = f"{file_id}_{code or len(used_files)}"
         used_files.add(file_id.lower())
         file_name = f"{file_id}.csv"
-        with open(sheets_dir / file_name, "w", newline="", encoding="utf-8") as fh:
-            writer = csv.writer(fh, lineterminator="\n")
-            for r in range(sh.nrows):
-                row = [encode_cell(sh.cell(r, c), book.datemode) for c in range(sh.ncols)]
-                while row and row[-1] == "":
-                    row.pop()
-                writer.writerow(row)
+        write_grid(book.rows(name), sheets_dir / file_name)
         sheets.append({
             "name": name,
             "codeName": code,
             "codeNameInferred": inferred,
             "file": f"sheets/{file_name}",
-            "rows": sh.nrows,
-            "cols": sh.ncols,
+            "rows": nrows,
+            "cols": ncols,
         })
 
     first_ws = next((s["codeName"] for s in sheets if s["codeName"]), None)
@@ -323,7 +389,7 @@ def extract(path: Path, out_root: Path, vba_root: Path,
         # Unqualified Range(...)/[A1] refer to the active sheet. The macros are
         # launched from a button on the first worksheet.
         "activeSheet": first_ws,
-        "limits": {"maxRows": XLS_MAX_ROWS, "maxCols": XLS_MAX_COLS},
+        "limits": book.limits,
         "sheets": sheets,
         "externalWorkbooks": externals_of(path, wb_dir, external_root, external_dirs),
         "warnings": warnings,
@@ -339,12 +405,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=ROOT / "data" / "workbooks")
     ap.add_argument("--vba", type=Path, default=ROOT / "vba")
     ap.add_argument("--external", type=Path, default=None, help="default: <out>/../external")
-    ap.add_argument("--external-dirs", default="Weather",
+    ap.add_argument("--external-dirs", default=",".join(DEFAULT_EXTERNAL_DIRS),
                     help="comma-separated subfolders holding the workbooks opened by the macros")
     args = ap.parse_args(argv)
     excel = ROOT / "excel"
-    files = args.workbooks or sorted(f for pattern in ("*.xls", "*/*.xls") for f in excel.glob(pattern)
-                                     if not f.name.startswith("~$"))
+    files = args.workbooks or sorted(f for pattern in ("*.xls", "*.xlsm", "*/*.xls", "*/*.xlsm")
+                                     for f in excel.glob(pattern) if not f.name.startswith("~$"))
     external_dirs = [d for d in args.external_dirs.split(",") if d]
     for f in files:
         m = extract(f, args.out, args.vba, args.external, external_dirs)

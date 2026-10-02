@@ -1,0 +1,129 @@
+{
+  "source": "excel/SSM-iCrop3/SSM_allcrop_fababean_may2020.xlsm",
+  "sourceDir": "excel/SSM-iCrop3",
+  "slug": "SSM_allcrop_fababean_may2020",
+  "macros": [
+    {
+      "module": "Module2",
+      "name": "iCrops"
+    },
+    {
+      "module": "Module2",
+      "name": "Headers"
+    }
+  ],
+  "activeSheet": "Sheet1",
+  "limits": {
+    "maxRows": 1048576,
+    "maxCols": 16384
+  },
+  "sheets": [
+    {
+      "name": "Run",
+      "codeName": "Sheet1",
+      "codeNameInferred": false,
+      "file": "sheets/Run.csv",
+      "rows": 40,
+      "cols": 17
+    },
+    {
+      "name": "DailyO",
+      "codeName": "Sheet4",
+      "codeNameInferred": false,
+      "file": "sheets/DailyO.csv",
+      "rows": 219,
+      "cols": 75
+    },
+    {
+      "name": "YearlyO",
+      "codeName": "Sheet10",
+      "codeNameInferred": false,
+      "file": "sheets/YearlyO.csv",
+      "rows": 2,
+      "cols": 63
+    },
+    {
+      "name": "LayerO",
+      "codeName": "Sheet11",
+      "codeNameInferred": false,
+      "file": "sheets/LayerO.csv",
+      "rows": 2,
+      "cols": 78
+    },
+    {
+      "name": "Figures",
+      "codeName": "Sheet6",
+      "codeNameInferred": false,
+      "file": "sheets/Figures.csv",
+      "rows": 37,
+      "cols": 13
+    },
+    {
+      "name": "Crop",
+      "codeName": "Sheet5",
+      "codeNameInferred": false,
+      "file": "sheets/Crop.csv",
+      "rows": 86,
+      "cols": 28
+    },
+    {
+      "name": "Location",
+      "codeName": "Sheet2",
+      "codeNameInferred": false,
+      "file": "sheets/Location.csv",
+      "rows": 31,
+      "cols": 10
+    },
+    {
+      "name": "Manag",
+      "codeName": "Sheet8",
+      "codeNameInferred": false,
+      "file": "sheets/Manag.csv",
+      "rows": 33,
+      "cols": 24
+    },
+    {
+      "name": "Soil",
+      "codeName": "Sheet7",
+      "codeNameInferred": false,
+      "file": "sheets/Soil.csv",
+      "rows": 21,
+      "cols": 39
+    },
+    {
+      "name": "DOY",
+      "codeName": "Sheet9",
+      "codeNameInferred": false,
+      "file": "sheets/DOY.csv",
+      "rows": 67,
+      "cols": 28
+    },
+    {
+      "name": "Help",
+      "codeName": "Sheet3",
+      "codeNameInferred": false,
+      "file": "sheets/Help.csv",
+      "rows": 287,
+      "cols": 7
+    }
+  ],
+  "externalWorkbooks": [
+    {
+      "file": "Climate/Lens_275_5.XLSX",
+      "dir": "../../external/SSM-iCrop3/Climate/Lens_275_5"
+    },
+    {
+      "file": "Climate/Rabat2014-2015.xlsx",
+      "dir": "../../external/SSM-iCrop3/Climate/Rabat2014-2015"
+    },
+    {
+      "file": "Marchouche2016-2019.xlsx",
+      "dir": "../../external/SSM-iCrop3/Marchouche2016-2019"
+    },
+    {
+      "file": "TelHadya1980-2012.xlsx",
+      "dir": "../../external/SSM-iCrop3/TelHadya1980-2012"
+    }
+  ],
+  "warnings": []
+}

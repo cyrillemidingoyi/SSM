@@ -1,0 +1,23 @@
+{
+  "source": "excel/SSM-iCrop3/Climate/Rabat2014-2015.xlsx",
+  "slug": "Rabat2014-2015",
+  "external": true,
+  "sourceSize": 38932,
+  "sourceMtime": 1790926025,
+  "macros": [],
+  "activeSheet": "Data",
+  "limits": {
+    "maxRows": 1048576,
+    "maxCols": 16384
+  },
+  "sheets": [
+    {
+      "name": "Data",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Data.csv",
+      "rows": 1035,
+      "cols": 8
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+"A simple crop model for potential, water- and N-limited conditions for wheat, maize and grain legumes."
+"Ref: Modeling Physiology of Crop Development, Growth and Yield (2012) Soltani & Sinclair"
+Contact us: Afshin.Soltani@gmail.com
+INPUTS:,,,,,,,SUMMARY OUTPUTS (for when no of scenarios=1 & no of years of simulation =1):
+First Scenario Row = ,8,,,,,,Phenology:,,Plant N:
+No of scenarios = ,1,,,,,,Days to emergence:,15,Cum. leaf N (g.m-2):,3.6694931182492847
+Scenario ,LocRowNo,MangRowNo,SoilRowNo,CropColNo,,,Days to R0 (first tiller):,,Cum. stem N (g.m-2):,4.8365805089328635
+Rabat_NI_Aguadulce,5,13,5,16,,,Days to R1 (first node):,72,Cum. vegetative N (g.m-2):,8.506073627182149
+,,,,,,,Days to R2 (booting):,,Cum. grain N (g.m-2):,25.240210441323377
+,,,,,,,Days to R3 (ear emergence):,105,Cum. total N (g.m-2):,33.746284068505545
+,,,,,,,Days to R4 (anthesis):
+,,,,,,,Days to R5 (beg. seed growth):,112,Soil N:
+,,,,,,,Days to R6 (termin. seed growth):,,Soil N at sowing (g.m-2):,4.7333333333333325
+,,,,,,,Days to R7 (physiological maturity):,146,Cum. fertilizer N (g.m-2):,1
+,,,,,,,Days to R8 (harvest maturity):,156,Cum N minaralization (g.m-2):,5.215474788791618
+
+,,,,,,,Growth:,,Soil N at maturity (g.m-2):,1.1736849721627518
+,,,,,,,Main-stem node number:,21.160863786036177,Cum. crop uptake (g.m-2):,33.746284068505545
+,,,,,,,LAI at anthesis:,6.902520768027946,Cum. N volatilization (g.m-2):,0.07
+,,,,,,,Crop mass at anthesis (g.m-2):,645.5746104535953,Cum. N leaching (g.m-2):,2.5064767808338906
+,,,,,,,,,Cum. N denitrification (g.m-2):,1.2373608802713487
+,,,,,,,Yield:
+,,,,,,,Total crop mass (g.m-2):,1193.0521101022587
+,,,,,,,Grain yield (g.m-2):,586.9816381703112
+,,,,,,,Harvest index (%):,49.19999999587611
+
+,,,,,,,Soil water:
+,,,,,,,Avail. soil water at sowing (mm): ,0
+,,,,,,,Cum. rainfall (mm):,612.6000000000004
+,,,,,,,Cum. irrigation (mm):,35.81567474816015
+,,,,,,,Irrigation number:,2
+
+,,,,,,,Avail. soil water at maturity (mm):,54.09948835166016
+,,,,,,,Cum. runoff (mm):,10.981150485760663
+,,,,,,,Cum soil evaporation (mm):,267.78879330658117
+,,,,,,,Cum. transpiration (mm):,126.4066158020554
+,,,,,,,Cum. drainage (mm):,188.98608405835432
+
+,,,,,,,Evapotranspiration (mm):,394.19540910863657
+,,,,,,,E/ET = ,0.679330064327185

@@ -62,6 +62,12 @@ Namespace Vba
             End Get
         End Property
 
+        Protected ReadOnly Property VbaWorksheetFunction As VbaWorksheetFunction
+            Get
+                Return VbaBook.Session.Application.WorksheetFunction
+            End Get
+        End Property
+
         Protected ReadOnly Property VbaWorkbooks As VbaWorkbooks
             Get
                 Return VbaBook.Session.Workbooks
@@ -118,6 +124,99 @@ Namespace Vba
         Protected Shared Function Int(x As VbaValue) As VbaValue
             Return VbaValue.FromNumber(Math.Floor(x.ToDouble()))
         End Function
+
+        ' ------------------------------------------------------------------ VBA text and conversion
+
+        Protected Shared Function UCase(x As VbaValue) As VbaValue
+            Return x.ToString().ToUpperInvariant()
+        End Function
+
+        Protected Shared Function LCase(x As VbaValue) As VbaValue
+            Return x.ToString().ToLowerInvariant()
+        End Function
+
+        Protected Shared Function Trim(x As VbaValue) As VbaValue
+            Return x.ToString().Trim(" "c)
+        End Function
+
+        Protected Shared Function LTrim(x As VbaValue) As VbaValue
+            Return x.ToString().TrimStart(" "c)
+        End Function
+
+        Protected Shared Function RTrim(x As VbaValue) As VbaValue
+            Return x.ToString().TrimEnd(" "c)
+        End Function
+
+        Protected Shared Function Len(x As VbaValue) As VbaValue
+            Return x.ToString().Length
+        End Function
+
+        Protected Shared Function Left(x As VbaValue, length As VbaValue) As VbaValue
+            Dim s = x.ToString()
+            Dim n = length.ToInt32()
+            If n < 0 Then Throw VbaRuntimeError.InvalidProcedureCall()
+            Return s.Substring(0, Math.Min(n, s.Length))
+        End Function
+
+        Protected Shared Function Right(x As VbaValue, length As VbaValue) As VbaValue
+            Dim s = x.ToString()
+            Dim n = length.ToInt32()
+            If n < 0 Then Throw VbaRuntimeError.InvalidProcedureCall()
+            Return s.Substring(s.Length - Math.Min(n, s.Length))
+        End Function
+
+        Protected Shared Function Mid(x As VbaValue, start As VbaValue, Optional length As Object = Nothing) As VbaValue
+            Dim s = x.ToString()
+            Dim i = start.ToInt32()
+            If i < 1 Then Throw VbaRuntimeError.InvalidProcedureCall()
+            If i > s.Length Then Return ""
+            Dim n = If(length Is Nothing, s.Length, CType(length, VbaValue).ToInt32())
+            If n < 0 Then Throw VbaRuntimeError.InvalidProcedureCall()
+            Return s.Substring(i - 1, Math.Min(n, s.Length - i + 1))
+        End Function
+
+        ''' <summary>InStr(string, search) (binary comparison): 1-based position, 0 if absent.</summary>
+        Protected Shared Function InStr(x As VbaValue, search As VbaValue) As VbaValue
+            Return x.ToString().IndexOf(search.ToString(), StringComparison.Ordinal) + 1
+        End Function
+
+        Protected Shared Function [CStr](x As VbaValue) As VbaValue
+            Return x.ToString()
+        End Function
+
+        Protected Shared Function [CDbl](x As VbaValue) As VbaValue
+            Return x.ToDouble()
+        End Function
+
+        Protected Shared Function [CLng](x As VbaValue) As VbaValue
+            Return x.ToLong()
+        End Function
+
+        Protected Shared Function [CInt](x As VbaValue) As VbaValue
+            Dim n = x.ToLong()
+            If n < Short.MinValue OrElse n > Short.MaxValue Then Throw VbaRuntimeError.Overflow()
+            Return n
+        End Function
+
+        ''' <summary>Val: leading number of a string, 0 when there is none.</summary>
+        Protected Shared Function Val(x As VbaValue) As VbaValue
+            Dim m = Text.RegularExpressions.Regex.Match(x.ToString().TrimStart(), "^[+-]?(\d+\.?\d*|\.\d+)([eEdD][+-]?\d+)?")
+            If Not m.Success Then Return 0
+            Return Double.Parse(m.Value.Replace("d"c, "e"c).Replace("D"c, "E"c), Globalization.CultureInfo.InvariantCulture)
+        End Function
+
+        Protected Shared Function IsEmpty(x As VbaValue) As VbaValue
+            Return x.IsEmpty
+        End Function
+
+        Protected Shared Function IsNumeric(x As VbaValue) As VbaValue
+            If x.Kind = VbaKind.Number OrElse x.Kind = VbaKind.Empty OrElse x.Kind = VbaKind.Boolean Then Return True
+            If x.Kind <> VbaKind.Text Then Return False
+            Dim d As Double
+            Return Double.TryParse(x.ToString().Trim(), Globalization.NumberStyles.Float, Globalization.CultureInfo.InvariantCulture, d)
+        End Function
+
+        ' ------------------------------------------------------------------
 
         Protected Shared Function Fix(x As VbaValue) As VbaValue
             Return VbaValue.FromNumber(Math.Truncate(x.ToDouble()))

@@ -1,0 +1,86 @@
+1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,,17,,23,24,25,26,27,28,29,30,31
+
+
+CropColNo -->,,,4,,6,,8,,,,,,,,16,,18,,20,,22,,24
+CROP:,,,WHEAT,,WHEAT,,WHEAT,,Crop:,,,,Crop:,,Faba bean,,Faba bean,,Chickpea,,WHEAT,,WHEAT,,CROP:,,Maize
+Cultivar:  ,,,Ble_Dur_1,,Ble_Tendre_1,,Ble_Tendre_2,,Culivar,,,,Culivar,,Aguadulce,,Fev de Fez,,Ghab2,,Avoine_Romani,,Cocorit,,Cultivar:  ,,B73*MO17 (SC704)
+phyl = ,oC / leaf,,118,,110,,110,,phyl = ,oC / leaf,,,phyl = ,oC / leaf,52.5,,58.3,,46,,0,,0,,phyl = ,oC / leaf,38.9
+PLACON = ,-,,1,,1,,1,,PLACON = ,-,,,PLACON = ,-,1,,1,,1,,0,,0,,PLACON = ,-,1
+PLAPOW = ,for PDEN=300,,2.5,,2.34,,2.34,,PLAPOW = ,-,,,PLAPOW = ,-,2.7,,2.52,,2,,0,,0,,PLAPOW = ,for PDEN=8,2.9
+
+
+SLA = ,m2 /g,,0.02,,0.02,,0.02,,SLA = ,m2 /g,,,SLA = ,m2 /g,0.029,,0.029,,0.0161,,0,,0,,SLA = ,m2 /g,0.022
+FrzTh = ,oC,,-5,,-5,,-5,,FrzTh = ,oC,,,FrzTh = ,oC,-2,,-2,,-5,,0,,0,,FrzTh = ,oC,8
+FrzLDR = ,m2/m2/oC,,0.01,,0.01,,0.01,,FrzLDR = ,m2/m2/oC,,,FrzLDR = ,m2/m2/oC,0.1,,0.01,,0,,0,,0,,FrzLDR = ,m2/m2/oC,0.01
+HeatTH = ,oC,,30,,30,,30,,HeatTH = ,oC,,,HeatTH = ,oC,30,,30,,0,,0,,0,,HeatTH = ,oC,37
+HtLDR = ,,,0.1,,0.1,,0.1,,HtLDR = ,,,,HtLDR = ,,0.1,,0.01,,0,,0,,0,,HtLDR = ,,0.1
+
+TBRUE = ,oC,,0,,0,,0,,TBRUE = ,oC,,,TBRUE = ,oC,0,,0,,2,,0,,0,,TBRUE = ,oC,10
+TP1RUE = ,oC,,15,,15,,15,,TP1RUE = ,oC,,,TP1RUE = ,oC,14,,14,,14,,0,,0,,TP1RUE = ,oC,25
+TP2RUE = ,oC,,22,,22,,22,,TP2RUE = ,oC,,,TP2RUE = ,oC,30,,30,,30,,0,,0,,TP2RUE = ,oC,35
+TCRUE = ,oC,,35,,35,,35,,TCRUE = ,oC,,,TCRUE = ,oC,40,,40,,38,,0,,0,,TCRUE = ,oC,45
+KPAR = ,-,,0.65,,0.65,,0.65,,KPAR = ,-,,,KPAR = ,-,0.73,,0.73,,0.65,,0,,0,,KPAR = ,-,0.6
+IRUE = ,g / MJ,,2.2,,2.2,,2.2,,IRUE1 = ,g / MJ,,,IRUE1 = ,g / MJ,1.85,,1.85,,1.8,,0,,0,,IRUE = ,g / MJ,3.5
+,,,,,,,,,,,,1,IRUE2 = ,g / MJ,1.85,,1.85
+
+FLF1A = ,g/g,,0.6,,0.6,,0.6,,FLF1A = ,g/g,,,FLF1A = ,g/g,0.39,,0.39,,0.53,,0,,0,,FLF1A = ,g/g,0.7
+FLF1B =,g/g,,0.3,,0.3,,0.3,,FLF1B =,g/g,,,FLF1B =,g/g,0.39,,0.39,,0.3,,0,,0,,FLF1B =,g/g,0.15
+WTOPL = ,g / m2,,160,,160,,160,,WTOPL = ,g / m2,,,WTOPL = ,g / m2,150,,150,,180,,0,,0,,WTOPL = ,g / m2,210
+FLF2 = ,g / g,,0.1,,0.10000000000000002,,0.10000000000000002,,FLF2 = ,g / g,,,FLF2 = ,g / g,0.39,,0.39,,0.13,,0,,0,,FLF2 = ,g / g,0.05
+FRTRL = ,g / g,,0.22,,0.22,,0.22,,FRTRL = ,g.g-1,,,FRTRL = ,g.g-1,0.22,,0.22,,0.22,,0,,0,,FRTRL = ,g / g,0.22
+GCC = ,g / g,,1,,1,,1,,GCF = ,g.g-1,,,GCF = ,g.g-1,1,,1,,1,,0,,0,,GCC = ,g / g,1
+PDHI = ,g/g/d,,0.008,,0.01,,0.01,,PDHI = ,g.g-1.d-1,,,PDHI = ,g.g-1.d-1,0.012,,0.012,,0.01,,0,,0,,PDHI = ,g/g/d,0.015
+WDHI1 = ,g/m2,,0,,0,,0,,WDHI1 = ,g.m-2,,,WDHI1 = ,g.m-2,0,,0,,0,,0,,0,,WDHI1 = ,g/m2,0
+WDHI2 = ,g/m2,,600,,600,,600,,WDHI2 = ,g.m-2,,,WDHI2 = ,g.m-2,0,,0,,0,,0,,0,,WDHI2 = ,g/m2,0
+WDHI3 = ,g/m2,,1200,,1200,,1200,,WDHI3 = ,g.m-2,,,WDHI3 = ,g.m-2,9999,,9999,,9999,,0,,0,,WDHI3 = ,g/m2,9999
+WDHI4 = ,g/m2,,3200,,3200,,3200,,WDHI4 = ,g.m-2,,,WDHI4 = ,g.m-2,9999,,9999,,9999,,0,,0,,WDHI4 = ,g/m2,9999
+
+TBVER=,°C,,-1,,-1,,-1,,,,,,,,,,,,,,-1,,-1
+TP1VER=,°C,,0,,0,,0,,,,,,,,,,,,,,0,,0
+TP2VER=,°C,,8,,8,,8,,,,,,,,,,,,,,8,,8
+TCVER =,°C,,12,,12,,12,,,,,,,,,,,,,,12,,12
+VDSAT=,nb days,,50,,50,,50,,,,,,,,,,,,,,50,,50
+
+
+iDEPORT = ,mm,,200,,200,,200,,DEPORT = ,mm,,,DEPORT = ,mm,300,,300,,200,,0,,0,,iDEPORT = ,mm,150
+MEED = ,mm,,1000,,1000,,1000,,EED = ,mm,,,EED = ,mm,1200,,1200,,1000,,0,,0,,MEED = ,mm,1100
+GRTDP = ,mm/bd,,30,,30,,30,,GRTDP = ,mm/day,,,GRTDP = ,mm/day,35,,35,,17,,0,,0,,GRTDP = ,mm/bd,33
+TEC = ,Pa,,5.8,,5.8,,5.8,,TEC = ,Pa,,,TEC = ,Pa,6.5,,6.5,,5,,0,,0,,TEC = ,Pa,9
+
+WSSG = ,-,,0.3,,0.3,,0.3,,WSSG = ,-,,,WSSG = ,-,0.48,,0.48,,0.3,,0,,0,,WSSG = ,-,0.25
+WSSL = ,-,,0.5,,0.4000000000000001,,0.4000000000000001,,WSSL = ,-,,,WSSL = ,-,0.5,,0.5,,0.4,,0,,0,,WSSL = ,-,0.35
+WSSD = ,-,,0.4,,0.4000000000000001,,0.4000000000000001,,WSSD = ,-,,,WSSD = ,-,0.4,,0.4,,0,,0,,0,,WSSD = ,-,0
+WSSN = ,-,,0,,0,,0,,WSSN = ,-,,,WSSN = ,-,0.4,,0.4,,0.5,,0,,0,,WSSN = 
+FLDKIL=,d,,20,,20,,20,,FLDKL = ,d,,,FLDKL = ,d,20,,20,,20,,0,,0,,FLDKL = ,d,50
+vpdtp=,-,,1,,1,,1,,vpdtp=,-,,,vpdtp=,,1,,1,,1,,1,,1,,vpdtp=,-
+VPDcr=,kPa,,5,,5,,5,,VPDcr=,kPa,,,VPDcr=,kPa,5,,5,,5,,5,,5,,VPDcr=,kPa
+
+EPCOND =,mm.s-1,,0,,0,,0,,EPCOND =,mm.s-1,,,EPCOND =,,0.14,,0.14,,0,,0,,0,,EPCOND =,mm.s-1
+LTLRWC =,g.g-1,,0,,0,,0,,LTLRWC =,g.g-1,,,LTLRWC =,,0.5,,0.5,,0,,0,,0,,LTLRWC =,g.g-1
+
+SLNG = ,g m-2,,1.8,,1.5,,1.5,,SLNG = ,g m-2,,,SLNG = ,g m-2,1.57,,1.57,,2.3,,0,,0,,SLNG = ,g m-2,1.35
+SLNS = ,g.m-2,,0.4,,0.4,,0.4,,SLNS = ,g.m-2,,,SLNS = ,g.m-2,0.65,,0.65,,0.68,,0,,0,,SLNS = ,g.m-2,0.4
+SNCG = ,g.g-1,,0.015,,0.015,,0.015,,SNCG = ,g.g-1,,,SNCG = ,g.g-1,0.022,,0.022,,0.0137,,0,,0,,SNCG = ,g.g-1,0.0106
+SNCS =,g.g-1,,0.0051,,0.005,,0.005,,SNCS =,g.g-1,,,SNCS =,g.g-1,0.011,,0.013,,0.0039,,0,,0,,SNCS =,g.g-1,0.0025
+GNCmin = ,g.g-1,,0.0209,,0.0213,,0.0213,,GNCmin = ,g.g-1,,,GNCmin = ,g.g-1,0.043,,0.043,,0.0337,,0,,0,,GNCmin = ,g.g-1,0.011
+GNCmax = ,,,0.0209,,0.0213,,0.0213,,GNCmax = ,,,,GNCmax = ,,0.043,,0.043,,0.0337,,0,,0,,GNCmax = ,,0.011
+MXNUP,,,0.25,,0.25,,0.25,,MXNUP = ,g.m-2.d-1,,,MXNUP = ,g.m-2.d-1,1,,1,,0.45,,0,,0
+
+TBD = ,oC,,0,,0,,0,,TBD = ,oC,,,TBD = ,oC,0,,0,,2,,0,,0,,TBD = ,oC,8
+TP1D = ,oC,,27.5,,27.5,,27.5,,TP1D = ,oC,,,TP1D = ,oC,25,,25,,21,,0,,0,,TP1D = ,oC,34
+TP2D = ,oC,,27.5,,27.5,,27.5,,TP2D = ,oC,,,TP2D = ,oC,25,,25,,30,,0,,0,,TP2D = ,oC,37
+TCD = ,oC,,40,,40,,40,,TCD = ,oC,,,TCD = ,oC,32,,32,,40,,0,,0,,TCD = ,oC,45
+
+vsen = ,- ,,0.002,,0.008,,0.008,,vsen = ,-,,,vsen = ,,,,,,-,,0,,0,,vsen = ,-,-
+
+cpp = ,h,,14,,21,,21,,CPP = ,h,,,CPP = ,h,14,,14,,0,,0,,0,,cpp = ,oC,12.5
+ppsen = ,"-, quadratic response",,0.17,,0,,0,,ppsen = ,LDP+; SDP-,,,ppsen = ,LDP+; SDP-,0,,0,,0.05,,0,,0,,ppsen = ,oC,0.52
+
+bdSOWEMR=,bd,,6,,4,,4,,bdSOWEMR = ,bd,,,bdSOWEMR = ,oC / bd,8,,10,,8.5,8.5,0,,0,,bdSOWEMR,bd,3
+bdEMRTIL=,bd,,5,,9.49254658375,,11.6,,bdEMRR1 = ,bd,,,bdEMRR1 = ,oC / bd,25,,36,,36,44.5,0,,0,,bdEMREJU,bd,8.5
+bdTILSEL=,bd,,8,,7.77406832435,,9.5,,bdR1R3 = ,bd,,,bdR1R3 = ,oC / bd,17,,14,,5.7,50.2,0,,0,,bdSILPM,bd,33.8
+bdSELBOT=,bd,,6,,2.582264655555555,,3.155555555555555,,bdR3R5 = ,bd,,,bdR3R5 = ,oC / bd,4,,9,,4.3,54.5,0,,0
+bdBOTEAR=,bd,,6,,0.6455684388888887,,0.7888888888888888,,bdR5R7 = ,bd,,,bdR5R7 = ,oC / bd,25,,25,,22,76.5,0,,0
+bdEARANT=,bd,,15,,3.155555555555555,,3.155555555555555,,bdR7R8 = ,bd,,,bdR7R8 = ,oC / bd,8,,8,,7,83.5,0,,0
+bdANTPM=,bd,,43,,40.4,,37.6,,bdBNF = ,bd,,,bdBNF = ,bd,12,,12,,12,,0,,0
+bdPMHM=,bd,,8,,8,,8,,,,,,,,,,,,,,0,,0

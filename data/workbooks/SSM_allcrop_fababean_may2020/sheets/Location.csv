@@ -1,0 +1,31 @@
+
+
+
+
+<-- LocRowNo
+Location,Latitute,VPDF,Weather File Path & Name,WthFirstRow,Description
+Rabat,33.6,0.7,\\wsl.localhost\Ubuntu-22.04\home\midingoyi\projects\SSM\excel\SSM-iCrop3\Climate\Rabat2014-2015.xlsx,3,"Rabat IAV Hassan 2, debute 1/10/2014, finit Juin 2015",,,,5
+
+<-- LocRowNo
+Location,Latitute,VPDF,Weather File Path & Name,WthFirstRow,Description
+Marchouche,33.6,0.7,C:\Users\marrou\Dropbox\RechercheMC\FEVE MAROC\Evaluation modele Helene avr 2020\Climate\Marchouche2016-2019.xlsx,3,"Marchouche, starts in june 2016, ends in june 2019",,,,5
+
+<-- LocRowNo
+Location,Latitute,VPDF,Weather File Path & Name,WthFirstRow,Description
+beja,36.7,0.7,C:\Users\marrou\Dropbox\RechercheMC\FEVE MAROC\Evaluation modele Helene avr 2020\Climate\beja1990-2012.xlsx,3,"Beja, 1/1/1990 - 31/12/2012"
+
+<-- LocRowNo
+Location,Latitute,VPDF,Weather File Path & Name,WthFirstRow,Description
+TelHadya,36.1,0.7,C:\Users\marrou\Dropbox\RechercheMC\FEVE MAROC\Evaluation modele Helene avr 2020\Climate\TelHadya1980-2012.xlsx,3,"Tel Hadya, stops DOY 260, 2012"
+
+<-- LocRowNo
+Location,Latitute,VPDF,Weather File Path & Name,WthFirstRow,Description
+Terbol,35.9,0.7,C:\Users\marrou\Dropbox\RechercheMC\FEVE MAROC\Evaluation modele Helene avr 2020\Climate\Terbol1998-2012.xlsx,3,"Terbol, stops on day 152, 2012"
+
+<-- LocRowNo
+Location,Latitute,VPDF,Weather File Path & Name,WthFirstRow,Description
+Kfardan,36,0.7,C:\Users\marrou\Dropbox\RechercheMC\FEVE MAROC\Evaluation modele Helene avr 2020\Climate\Kfardan1995-2012.xlsx,3,"stops on day 175, 2012"
+
+<-- LocRowNo
+Location,Latitute,VPDF,Weather File Path & Name,WthFirstRow,Description
+Oued Meliz,36.6,0.7,C:\Users\marrou\Dropbox\RechercheMC\FEVE MAROC\Evaluation modele Helene avr 2020\Climate\OuedMeliz2006-2013.xlsx,3

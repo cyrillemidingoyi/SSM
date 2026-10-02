@@ -103,6 +103,29 @@ Namespace Vba
             End Select
         End Function
 
+        ''' <summary>
+        ''' Range(Cells(r1, c1), Cells(r2, c2)): writing a value fills the whole
+        ''' block, as Excel does; reading is only supported for a single cell.
+        ''' </summary>
+        Public Property CellsBlock(row1 As VbaValue, column1 As VbaValue, row2 As VbaValue, column2 As VbaValue) As VbaValue
+            Get
+                Dim r1 = row1.ToInt32(), c1 = column1.ToInt32(), r2 = row2.ToInt32(), c2 = column2.ToInt32()
+                If r1 <> r2 OrElse c1 <> c2 Then
+                    Throw VbaRuntimeError.ApplicationDefined($"{CodeName}.Range: reading a block of several cells is not supported")
+                End If
+                Return Cells(row1, column1)
+            End Get
+            Set(value As VbaValue)
+                Dim r1 = row1.ToInt32(), c1 = column1.ToInt32(), r2 = row2.ToInt32(), c2 = column2.ToInt32()
+                For r = Math.Min(r1, r2) To Math.Max(r1, r2)
+                    For c = Math.Min(c1, c2) To Math.Max(c1, c2)
+                        CheckBounds(r, c, "Range")
+                        SetCell(r, c, value)
+                    Next
+                Next
+            End Set
+        End Property
+
         Public Function ParseAddress(address As String) As (Row As Integer, Column As Integer)
             Dim m = AddressPattern.Match(address.Trim())
             If Not m.Success Then

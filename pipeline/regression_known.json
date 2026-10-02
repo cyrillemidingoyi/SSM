@@ -1,3 +1,4 @@
 {
-  "_comment": "Workbooks whose cached Excel results do not match their current inputs. Differences are reported but do not fail the regression. Re-run the macro in Excel, re-extract, and remove the entry."
+  "_comment": "Workbooks whose cached Excel results do not match their current inputs. Differences are reported but do not fail the regression. Re-run the macro in Excel, re-extract, and remove the entry.",
+  "SSM_iLegume_april2015": "Weather files missing: the Run sheet (rows 46-49) refers to TelHadya_legW1.xls and TelHadya_legW0.xls, which are not in excel/SSM-iCrop3/ (nor in its Weather or Climate subfolders). Add them, run pipeline/sync.sh, then remove this entry."
 }

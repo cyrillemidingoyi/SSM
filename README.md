@@ -62,7 +62,9 @@ un seul scénario sur une seule année (`Run!B6 = 1` et colonne `yrno` de la
 feuille `Manag` à 1).
 
 La météo est lue dans un classeur par station, ouvert par la macro avec
-`Workbooks.Open`. Ces classeurs, dans `excel/SSM-iCrop2/Weather/`, sont
+`Workbooks.Open`. Les classeurs `.xls` et `.xlsm` sont pris en charge ; les
+classeurs ouverts par les macros sont cherchés dans les sous-dossiers
+`Weather` et `Climate` du dossier du modèle, et parmi ses classeurs sans VBA. Ces classeurs, dans `excel/SSM-iCrop2/Weather/`, sont
 extraits dans `data/external/SSM-iCrop2/Weather/`. Le programme retrouve
 chaque fichier par son nom, sans tenir compte des majuscules ni du dossier
 écrit dans la colonne E de la feuille `Location` : un chemin
@@ -79,7 +81,11 @@ Une exécution complète, 10 scénarios sur 5 ans, prend environ 0,8 s.
 Le déroulement des modèles et l'enchaînement des processus sont décrits dans
 [`docs/SSM_Process_Graph.md`](docs/SSM_Process_Graph.md) pour les classeurs
 SSM, et dans [`docs/SSM-iCrop2_Process_Graph.md`](docs/SSM-iCrop2_Process_Graph.md)
-pour SSM-iCrop2, avec une comparaison des deux modèles. Les anomalies
+pour SSM-iCrop2, avec une comparaison des deux modèles. Le modèle
+multi-cultures SSM_allcrop_fababean_may2020 (blé, maïs, légumineuses) est
+décrit et comparé à SSM-iCrop2N dans
+[`docs/SSM_allcrop_fababean_may2020_Process_Graph.md`](docs/SSM_allcrop_fababean_may2020_Process_Graph.md), ses anomalies dans
+[`docs/SSM_allcrop_fababean_may2020_issues.md`](docs/SSM_allcrop_fababean_may2020_issues.md). Les anomalies
 relevées dans le code VBA de SSM-iCrop2 sont décrites, avec une démonstration
 et une correction proposée, dans
 [`docs/SSM-iCrop2_issues.md`](docs/SSM-iCrop2_issues.md).
@@ -282,8 +288,9 @@ désignent par cellule.
   clés `Yr`, `DOY` et `DAP` sont ajoutées, sauf avec `--no-keys`.
 - `--table FEUILLE[!LIGNE]` désigne un autre tableau quotidien, par exemple
   `Sheet2` pour `SSM_tu_calc`, `Srad!16` pour les classeurs de rayonnement ou
-  `DailyO` pour le journal de SSM-iCrop2. Par défaut : `Outputs`, sinon
-  `YearlyO`.
+  `DailyO` pour le journal de SSM-iCrop2. Par défaut : la première des
+  feuilles `Outputs`, `DailyO`, `YearlyO` dans laquelle l'exécution a écrit
+  des lignes de résultats.
 - `--out` choisit le répertoire de sortie, `output/<slug>` par défaut.
 - `--no-workbook` n'écrit pas le classeur complet.
 
@@ -363,6 +370,11 @@ valeurs calibrées » de son README.
   défaut, modifiable avec `--active-sheet`.
 - Une écriture de cellule suit Excel : une chaîne numérique devient un nombre,
   une chaîne vide ou `Empty` efface la cellule.
+- `Select Case`, `WorksheetFunction` (`Max`, `Min`, `Sum`, `Average`, `Ln`),
+  l'écriture d'un bloc `Range(Cells(...), Cells(...)) = valeur` et les
+  fonctions de texte et de conversion (`UCase`, `Trim`, `Left`, `Mid`,
+  `InStr`, `CStr`, `CDbl`, `Val`...) sont pris en charge. Un appel à une
+  fonction ou à un objet inconnu arrête la conversion avec un message.
 - `ThisWorkbook`, `ActiveWorkbook`, `Worksheets("Crop")` ou `Worksheets(1)`,
   `Workbooks.Open`, `Application` et `Cells(r, c).Formula` sont émulés. Une
   variable affectée par `Set` reçoit le type de l'objet quand il est connu,

@@ -1,0 +1,23 @@
+{
+  "source": "excel/SSM-iCrop3/Marchouche2016-2019.xlsx",
+  "slug": "Marchouche2016-2019",
+  "external": true,
+  "sourceSize": 68659,
+  "sourceMtime": 1790926024,
+  "macros": [],
+  "activeSheet": "Data",
+  "limits": {
+    "maxRows": 1048576,
+    "maxCols": 16384
+  },
+  "sheets": [
+    {
+      "name": "Data",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Data.csv",
+      "rows": 1037,
+      "cols": 9
+    }
+  ]
+}

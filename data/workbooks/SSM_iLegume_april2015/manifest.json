@@ -1,0 +1,93 @@
+{
+  "source": "excel/SSM-iCrop3/SSM_iLegume_april2015.xls",
+  "sourceDir": "excel/SSM-iCrop3",
+  "slug": "SSM_iLegume_april2015",
+  "macros": [
+    {
+      "module": "Module2",
+      "name": "iLegume"
+    }
+  ],
+  "activeSheet": "Sheet1",
+  "limits": {
+    "maxRows": 65536,
+    "maxCols": 256
+  },
+  "sheets": [
+    {
+      "name": "Run",
+      "codeName": "Sheet1",
+      "codeNameInferred": false,
+      "file": "sheets/Run.csv",
+      "rows": 49,
+      "cols": 28
+    },
+    {
+      "name": "DailyO",
+      "codeName": "Sheet4",
+      "codeNameInferred": false,
+      "file": "sheets/DailyO.csv",
+      "rows": 183,
+      "cols": 44
+    },
+    {
+      "name": "YearlyO",
+      "codeName": "Sheet9",
+      "codeNameInferred": false,
+      "file": "sheets/YearlyO.csv",
+      "rows": 11,
+      "cols": 37
+    },
+    {
+      "name": "Figures",
+      "codeName": "Sheet6",
+      "codeNameInferred": false,
+      "file": "sheets/Figures.csv",
+      "rows": 44,
+      "cols": 6
+    },
+    {
+      "name": "Help",
+      "codeName": "Sheet3",
+      "codeNameInferred": false,
+      "file": "sheets/Help.csv",
+      "rows": 243,
+      "cols": 3
+    },
+    {
+      "name": "Crops",
+      "codeName": "Sheet5",
+      "codeNameInferred": false,
+      "file": "sheets/Crops.csv",
+      "rows": 96,
+      "cols": 113
+    },
+    {
+      "name": "Doy",
+      "codeName": "Sheet7",
+      "codeNameInferred": false,
+      "file": "sheets/Doy.csv",
+      "rows": 67,
+      "cols": 13
+    }
+  ],
+  "externalWorkbooks": [
+    {
+      "file": "Climate/Lens_275_5.XLSX",
+      "dir": "../../external/SSM-iCrop3/Climate/Lens_275_5"
+    },
+    {
+      "file": "Climate/Rabat2014-2015.xlsx",
+      "dir": "../../external/SSM-iCrop3/Climate/Rabat2014-2015"
+    },
+    {
+      "file": "Marchouche2016-2019.xlsx",
+      "dir": "../../external/SSM-iCrop3/Marchouche2016-2019"
+    },
+    {
+      "file": "TelHadya1980-2012.xlsx",
+      "dir": "../../external/SSM-iCrop3/TelHadya1980-2012"
+    }
+  ],
+  "warnings": []
+}

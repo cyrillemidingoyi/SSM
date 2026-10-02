@@ -8,7 +8,7 @@
       "name": "nlm_L"
     }
   ],
-  "activeSheet": "Sheet6",
+  "activeSheet": "Sheet8",
   "limits": {
     "maxRows": 65536,
     "maxCols": 256
@@ -16,8 +16,8 @@
   "sheets": [
     {
       "name": "Sheet1",
-      "codeName": "Sheet6",
-      "codeNameInferred": true,
+      "codeName": "Sheet8",
+      "codeNameInferred": false,
       "file": "sheets/Sheet1.csv",
       "rows": 170,
       "cols": 6
@@ -40,8 +40,8 @@
     },
     {
       "name": "Figures",
-      "codeName": "Sheet8",
-      "codeNameInferred": true,
+      "codeName": "Sheet6",
+      "codeNameInferred": false,
       "file": "sheets/Figures.csv",
       "rows": 37,
       "cols": 13
@@ -88,8 +88,5 @@
     }
   ],
   "externalWorkbooks": [],
-  "warnings": [
-    "code name of sheet 'Sheet1' inferred as Sheet6 (ambiguous)",
-    "code name of sheet 'Figures' inferred as Sheet8 (ambiguous)"
-  ]
+  "warnings": []
 }
