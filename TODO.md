@@ -63,8 +63,9 @@
 - [x] Documentation scientifique et graphes des processus de SSM-iCrop2
   (`docs/SSM-iCrop2_Process_Graph.md`), avec comparaison à SSM.
 - [ ] Faire valider par l'auteur les anomalies de `docs/SSM-iCrop2_issues.md`
-  (8 points, dont 2 qui changent les résultats et 1 qui arrête la
-  simulation), puis corriger le VBA du classeur et relancer `pipeline/sync.sh`.
+  (8 points pour SSM-iCrop2, dont 2 qui changent les résultats et 1 qui arrête
+  la simulation ; les points 1, 3 et 5 concernent aussi SSM-iCrop2N), puis
+  corriger le VBA des classeurs et relancer `pipeline/sync.sh`.
 - [ ] SSM-iCrop2N : ajouter à la régression un classeur dont une conduite
   simule l'azote (`Manag` colonne U = 2, par exemple la ligne 25), exécuté et
   enregistré dans Excel. Les routines d'azote ne sont pas encore comparées à

@@ -24,7 +24,7 @@ the scenario `wheat-GOL-irr` (row 8 of the `Run` sheet) simulated for one year
 | 3 | sowing rules 2 and 3 ignore `SearchDur` | the search can run to the end of the weather file | robustness |
 | 4 | operator precedence in the runoff condition | irrigated rice loses its rain as curve-number runoff | results (rice) |
 | 5 | `RfreeP` is overwritten with 5 | the `RfreeP` column of `Manag` has no effect | input ignored |
-| 6 | `EET9` and `WI9` instead of `EET99` and `WI99` | outputs not cleared for a season without yield | minor |
+| 6 | `EET9` and `WI9` instead of `EET99` and `WI99` | none: the outputs are already cleared earlier | cosmetic |
 | 7 | `WSFN` is set but never used | none | cosmetic |
 | 8 | column E of `Run` is labelled `CropColNo` but holds a row number | misleading label | cosmetic |
 
@@ -184,9 +184,11 @@ RUE99 = "": WI9 = "":  Ft99 = "": TE99 = ""
 ```
 
 `EET9` and `WI9` should be `EET99` and `WI99`, the variables written in
-`YearlyO`: for a season without yield, these two outputs would keep the
-values of the previous season. Currently masked by issue 2, which stops the
-run first.
+`YearlyO`. The typo has no effect: a season without yield only happens when
+the season is skipped (no sowing date, or `SimDoy = 400`), and the code that
+skips it (lines 686 and 962) already sets `EET99` and `WI99` to empty. This
+was checked with SSM-iCrop2N, where a skipped season does not stop the run:
+its `E/ET` output is empty, not the value of the previous season.
 
 ## 7. `WSFN` is never used
 
@@ -200,3 +202,27 @@ Column E of the `Run` sheet is labelled `CropColNo`, but the code (line 38)
 uses its value as the row of the crop in the `Crop` sheet, where each crop is
 a row and each parameter a column. No effect; the label is misleading when
 preparing scenarios.
+
+## SSM-iCrop2N
+
+The same checks were made on SSM-iCrop2N
+(`excel/SSM-iCrop2N/SSM-iCrop2N_2022_05_29.xls`, macro `iCrop2N`, version of
+29 May 2022), with the same demonstrations on the scenario `wheat-GOL-irr`.
+Line numbers refer to `vba/SSM-iCrop2N_2022_05_29/Module2.bas`.
+
+| # | issue | in SSM-iCrop2N | evidence |
+|---|---|---|---|
+| 1 | column 32 `FRTRL` read as `HIMIN` | **yes**: lines 350 (read) and 385 (use) | grain yield 452.2 g/m² with `Crop!AF72 = 0`, 619.5 with the default |
+| 2 | a season without sowing date stops the run | **no**: the season is skipped at lines 1080 (`SimDoy = 400`) and 1377 (no sowing date), then `SummaryPrintOut` (line 1514) only tests `If WGRN = ""` (line 1528) | no water footprint block, hence no `If Ywet > 0`: a skipped season (rule 6 with an impossible condition, or `SimDoy = 400`) gives an empty `YearlyO` row and the run goes on |
+| 3 | sowing rules 2 and 3 ignore `SearchDur` | **yes**: rule 2 (line 1165) tests `CumFind` at line 1191 and rule 3 (line 1196) at line 1222, but neither loop increments it; the loops end at lines 1193 and 1224 | rule 3 with `SowTmp = -50` reads the whole weather file and stops with error 1004 |
+| 4 | operator precedence in the runoff condition | **no**: line 611 | the curve-number runoff is computed for rainfed land only (`If water = 2 Then`); the condition with the precedence issue appeared in SSM-iCrop2 when runoff was extended to irrigated land (20 February 2023) |
+| 5 | `RfreeP` overwritten with 5 | **yes**: lines 107 (read) and 108 (overwritten) | sowing day 311 with `Manag!I5` = 1 or 20 |
+| 6 | `EET9` and `WI9` | **yes, without effect**: lines 1529 and 1530; `EET99` and `WI99` are already cleared at lines 1089 and 1377 | the `E/ET` output of a skipped season is empty |
+| 7 | `WSFN` never used | **no**: set at lines 698 and 703, used at lines 830 and 878 | `WSFN` limits nitrogen uptake and fixation of legumes |
+| 8 | `CropColNo` holds a row number | **yes**: read as the crop row at line 37 | same header in the `Run` sheet |
+
+Issues 1, 3 and 5 are therefore common to both versions. Because SSM-iCrop2N
+does not stop on a skipped season, issue 3 is its only way to stop a run on
+the sowing date: with rules 2 and 3, a condition that is never met still makes
+the run read to the end of the weather file.
+
