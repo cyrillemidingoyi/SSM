@@ -1,0 +1,31 @@
+{
+  "source": "excel/SSM-iCrop2N/Weather/MAZ_KIASAR_40760.xlsx",
+  "slug": "MAZ_KIASAR_40760",
+  "external": true,
+  "sourceSize": 1642982,
+  "sourceMtime": 1503849452,
+  "macros": [],
+  "activeSheet": "Sheet1",
+  "limits": {
+    "maxRows": 1048576,
+    "maxCols": 16384
+  },
+  "sheets": [
+    {
+      "name": "Sheet1",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Sheet1.csv",
+      "rows": 20830,
+      "cols": 6
+    },
+    {
+      "name": "Sheet2",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Sheet2.csv",
+      "rows": 20821,
+      "cols": 8
+    }
+  ]
+}

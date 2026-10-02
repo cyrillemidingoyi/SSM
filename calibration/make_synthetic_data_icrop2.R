@@ -12,7 +12,7 @@ situations <- ssm_read_situations(file.path(dir, "situations_wheat_gorgan.csv"))
 param_table <- ssm_param_table_row("SSM-iCrop2_2023_2_20", "Crop", row = 72) # Wheat_Irr
 options <- ssm_options(situations,
   param_table = param_table, table = "DailyO",
-  summary_vars = ssm_icrop2_summary_vars
+  yearly_table = "YearlyO"
 )
 
 # Hidden values: one major parameter per process changed, plus one phenology

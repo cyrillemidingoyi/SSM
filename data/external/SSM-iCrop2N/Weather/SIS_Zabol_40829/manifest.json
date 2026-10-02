@@ -1,0 +1,39 @@
+{
+  "source": "excel/SSM-iCrop2N/Weather/SIS_Zabol_40829.xlsx",
+  "slug": "SIS_Zabol_40829",
+  "external": true,
+  "sourceSize": 420758,
+  "sourceMtime": 1520763386,
+  "macros": [],
+  "activeSheet": "Sheet1",
+  "limits": {
+    "maxRows": 1048576,
+    "maxCols": 16384
+  },
+  "sheets": [
+    {
+      "name": "Sheet1",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Sheet1.csv",
+      "rows": 13525,
+      "cols": 6
+    },
+    {
+      "name": "Sheet2",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Sheet2.csv",
+      "rows": 0,
+      "cols": 0
+    },
+    {
+      "name": "Sheet3",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Sheet3.csv",
+      "rows": 0,
+      "cols": 0
+    }
+  ]
+}

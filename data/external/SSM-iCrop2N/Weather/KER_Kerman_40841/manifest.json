@@ -1,0 +1,39 @@
+{
+  "source": "excel/SSM-iCrop2N/Weather/KER_Kerman_40841.xlsx",
+  "slug": "KER_Kerman_40841",
+  "external": true,
+  "sourceSize": 695942,
+  "sourceMtime": 1492325696,
+  "macros": [],
+  "activeSheet": "Sheet1",
+  "limits": {
+    "maxRows": 1048576,
+    "maxCols": 16384
+  },
+  "sheets": [
+    {
+      "name": "Sheet1",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Sheet1.csv",
+      "rows": 20830,
+      "cols": 6
+    },
+    {
+      "name": "Sheet2",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Sheet2.csv",
+      "rows": 0,
+      "cols": 0
+    },
+    {
+      "name": "Sheet3",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Sheet3.csv",
+      "rows": 0,
+      "cols": 0
+    }
+  ]
+}

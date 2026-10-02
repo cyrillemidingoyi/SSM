@@ -1,0 +1,18 @@
+1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26
+
+,,water = 0   for potential production
+,,water = 1   for irrigated water-limited conditions
+,,water = 2   for rainfed water-limited conditions
+,,water = 3   for fixed irrigation at defined time(s)
+
+,,,,Irrig #1,,Irrig #2,,Irrig #3,,Irrig #4,,Irrig #5,,Irrig #6,,Irrig #7,,Irrig #8,,Irrig #9,,Irrig #10
+IrrigRowNo,Title,# of Irrig,"DAP-, NDS- or DOY-based:",when,"Amount, mm",when,"Amount, mm",when,"Amount, mm",when,"Amount, mm",when,"Amount, mm",when,"Amount, mm",when,"Amount, mm",when,"Amount, mm",when,"Amount, mm",when,"Amount, mm"
+10,fix1,1,2,0.5,70
+11,fix1,2,2,0.5,70,0.7,70
+
+13,fix1,1,2,0.2,80
+14,fix1,1,2,0.4,80
+15,fix1,1,2,0.6,80
+16,fix1,2,2,0.2,80,0.4,80
+17,fix1,1,2,0,80
+18,fix1,2,2,0,80,0.5,80

@@ -227,9 +227,13 @@ Trois points diffèrent de SSM, et le wrapper les prend en charge :
   `ssm_param_table_row(workbook, "Crop", row = 72)` construit la table de
   `Wheat_Irr`, par exemple `IRUE` en `Crop!AC72`.
 - **Les dates** sont reconstituées depuis `Pyear`, `DOY` et `DAP`, la saison
-  de blé passant d'une année civile à l'autre. Les stades `dtBSG`, `dtTSG`,
-  `dtHAR` et `MXLAI` viennent de la ligne 2 de `YearlyO`
-  (`ssm_icrop2_summary_vars`).
+  de blé passant d'une année civile à l'autre.
+- **Les résultats annuels** sont lus dans `YearlyO` par le nom de leur
+  colonne, avec `yearly_table = "YearlyO"` : toute colonne, par exemple
+  `dtHAR`, `MXLAI` ou, pour SSM-iCrop2N, `ISOLN`, se demande par son nom. Les
+  noms présents aussi dans `DailyO`, comme `WGRN` ou `NGRN`, gardent leurs
+  valeurs quotidiennes. Le même code sert à SSM-iCrop2 et SSM-iCrop2N, dont
+  les colonnes ne sont pas aux mêmes places.
 
 | étape | majeur | candidats | observations |
 |---|---|---|---|

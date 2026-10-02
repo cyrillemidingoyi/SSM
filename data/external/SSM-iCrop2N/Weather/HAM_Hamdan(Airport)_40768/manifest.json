@@ -1,0 +1,31 @@
+{
+  "source": "excel/SSM-iCrop2N/Weather/HAM_Hamdan(Airport)_40768.xlsx",
+  "slug": "HAM_Hamdan(Airport)_40768",
+  "external": true,
+  "sourceSize": 1352107,
+  "sourceMtime": 1514046582,
+  "macros": [],
+  "activeSheet": "Sheet1",
+  "limits": {
+    "maxRows": 1048576,
+    "maxCols": 16384
+  },
+  "sheets": [
+    {
+      "name": "Sheet1",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Sheet1.csv",
+      "rows": 9142,
+      "cols": 7
+    },
+    {
+      "name": "Sheet22",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Sheet22.csv",
+      "rows": 20670,
+      "cols": 8
+    }
+  ]
+}

@@ -84,7 +84,7 @@ check(
   "iCrop2 crop parameters read on the crop row",
   icrop_pt$reference[icrop_pt$name == "IRUE"] == "Crop!AC72" && icrop_pt$value[icrop_pt$name == "tuHAR"] == 2400
 )
-icrop_opt <- ssm_options(icrop_sit, param_table = icrop_pt, table = "DailyO", summary_vars = ssm_icrop2_summary_vars)
+icrop_opt <- ssm_options(icrop_sit, param_table = icrop_pt, table = "DailyO", yearly_table = "YearlyO")
 check(
   "iCrop2 text columns are not daily variables",
   "LAI" %in% icrop_opt$daily_vars && !any(c("Location", "Crop", "Soil") %in% icrop_opt$daily_vars)
@@ -108,7 +108,7 @@ check(
   identical(cpt$reference[cpt$name %in% c("LAIMX.Wheat_Irr", "LAIMX.Wheat_Rfd_mild")], c("Crop!Q72", "Crop!Q77")) &&
     identical(cpt$value[cpt$name == "LAIMX.Wheat_Rfd_mild"], 5.5) && cpt$reference[cpt$name == "IRUE"] == "Crop!AC{Run!E8}"
 )
-multi_opt <- ssm_options(multi_sit, param_table = cpt, table = "DailyO", summary_vars = ssm_icrop2_summary_vars)
+multi_opt <- ssm_options(multi_sit, param_table = cpt, table = "DailyO", yearly_table = "YearlyO")
 two <- c("Wheat_Irr_Gorgan_2010", "Wheat_Rfd_mild_Gorgan_2010")
 plan <- ssm_build_plan(multi_opt, two, c(LAIMX.Wheat_Irr = 5, LAIMX.Wheat_Rfd_mild = 4, IRUE = 2))
 check(
@@ -129,6 +129,27 @@ check(
     identical(readLines(file.path(exp_dir, "calibrated_set.txt"))[1], "--set 'Crop!Q72=5'") &&
     file.exists(file.path(exp_dir, "calibrated_plan.csv"))
 )
+
+# ---- yearly results by column name: SSM-iCrop2N has another YearlyO layout
+# Scenario row 8 (wheat, Gorgan) with management row 25: same management with
+# nitrogen simulated (Manag!U25 = 2, fertilizer row 15), one year.
+n_sit <- data.frame(situation = "wheat_GOL_2010_N", workbook = "SSM-iCrop2N_2022_05_29",
+                    `Run!B5` = "8", `Run!B6` = "1", `Run!C8` = "25", `Manag!D25` = "2010", `Manag!E25` = "1",
+                    check.names = FALSE, stringsAsFactors = FALSE)
+n_opt <- ssm_options(n_sit, table = "DailyO", yearly_table = "YearlyO")
+check("iCrop2 options: no SSM stage cells, no text columns",
+      !any(c("DTEMR", "DTMAT", "Location", "Crop") %in% names(n_opt$summary_vars)) &&
+        identical(opt$summary_vars, ssm_default_summary_vars))
+check("yearly columns located by name in each model",
+      n_opt$summary_vars[["MXLAI"]] == "YearlyO!Y2" && icrop_opt$summary_vars[["MXLAI"]] == "YearlyO!AF2" &&
+        n_opt$summary_vars[["ISOLN"]] == "YearlyO!AH2")
+# NGRN and CNUP are also daily variables (with nitrogen on): their daily values are used.
+nw <- ssm_wrapper(n_opt, var = c("LAI", "MXLAI", "NGRN", "CNUP", "ISOLN", "dtHAR"))$sim_list[[1]]
+# The N values are not compared with Excel: the regression of SSM-iCrop2N does
+# not cover a management with nitrogen yet.
+check("iCrop2N: maximum LAI and nitrogen results read by name",
+      abs(nw$MXLAI[1] - max(nw$LAI)) < 1e-9 && tail(nw$NGRN, 1) > 0 && tail(nw$CNUP, 1) > 0 &&
+        nw$ISOLN[1] > 0 && nrow(nw) == nw$dtHAR[1])
 
 cat(if (failures == 0L) "all tests passed\n" else sprintf("%d test(s) failed\n", failures))
 quit(status = if (failures == 0L) 0L else 1L)

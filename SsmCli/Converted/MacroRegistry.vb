@@ -10,6 +10,7 @@ Namespace Converted
     Public Module MacroRegistry
 
         Public ReadOnly Property Macros As IReadOnlyList(Of MacroInfo) = New MacroInfo() {
+            New MacroInfo("SSM-iCrop2N_2022_05_29", "Module2", "iCrop2N", Sub(book) Call New SSM_iCrop2N_2022_05_29.Module2(book).iCrop2N()),
             New MacroInfo("SSM-iCrop2_2023_2_20", "Module2", "iCrop2", Sub(book) Call New SSM_iCrop2_2023_2_20.Module2(book).iCrop2()),
             New MacroInfo("SSM-iCrop2_2023_2_20_daily", "Module2", "iCrop2", Sub(book) Call New SSM_iCrop2_2023_2_20_daily.Module2(book).iCrop2()),
             New MacroInfo("SSM_nlm", "Module2", "nlm", Sub(book) Call New SSM_nlm.Module2(book).nlm()),

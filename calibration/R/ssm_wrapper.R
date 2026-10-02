@@ -250,8 +250,9 @@ ssm_cultivar_param_table <- function(workbook, sheet, cultivars, cultivar_params
 #'   as references directly when they contain ':' or '!'.
 #' @param summary_vars named character vector mapping derived variables to
 #'   summary cells written by the macro. They are returned as constant columns
-#'   (same value every day). Default: days after sowing to each stage, for the
-#'   crop models (ppm, wlm, nlm, nlm_layer).
+#'   (same value every day). Default (NULL): without `yearly_table`, the days
+#'   after sowing to each stage of the SSM crop models (ppm, wlm, nlm,
+#'   nlm_layer), `ssm_default_summary_vars`; with `yearly_table`, none.
 #' @param extend_dates optional named list (by situation) of POSIXct dates the
 #'   simulated table must cover. Dates after the last simulated day (e.g. a
 #'   harvest measured after the simulated maturity) are filled with the values
@@ -261,10 +262,18 @@ ssm_cultivar_param_table <- function(workbook, sheet, cultivars, cultivar_params
 #' @param keep_runs keep the plan and outputs of every call (debugging).
 #' @param table daily table of the workbook (CLI --table), e.g. "DailyO" for
 #'   SSM-iCrop2; NULL keeps the CLI default (Outputs, otherwise YearlyO).
+#' @param yearly_table sheet with one row per season and one named column per
+#'   result, e.g. "YearlyO" for SSM-iCrop2 and SSM-iCrop2N. Every column
+#'   becomes a variable that can be requested by its header name (`dtHAR`,
+#'   `MXLAI`, `NGRN`...), read on row 2: the row of a situation simulated as
+#'   one scenario over one year. Names also present in the daily table keep
+#'   their daily values; non-syntactic names are converted with make.names
+#'   (`E/ET` -> `E.ET`). Variables of `summary_vars` take precedence.
 ssm_options <- function(situations,
                         param_table = NULL,
-                        summary_vars = ssm_default_summary_vars,
+                        summary_vars = NULL,
                         table = NULL,
+                        yearly_table = NULL,
                         extend_dates = NULL,
                         exe = ssm_find_exe(),
                         data_dir = NULL,
@@ -273,6 +282,8 @@ ssm_options <- function(situations,
                         keep_runs = FALSE,
                         verbose = FALSE) {
   situations <- ssm_check_situations(situations)
+  # The SSM stage cells (Run!G8...) only make sense for the SSM workbooks.
+  if (is.null(summary_vars)) summary_vars <- if (is.null(yearly_table)) ssm_default_summary_vars else character()
   if (is.null(work_dir)) work_dir <- tempfile("ssm-wrapper-")
   dir.create(work_dir, recursive = TRUE, showWarnings = FALSE)
   options <- list(
@@ -298,7 +309,51 @@ ssm_options <- function(situations,
     length(x) > 0L && !anyNA(suppressWarnings(as.numeric(x)))
   }, logical(1))
   options$daily_vars <- candidates[numeric]
+  if (!is.null(yearly_table)) {
+    yearly <- ssm_yearly_vars(situations, yearly_table, data_dir, exclude = options$daily_vars)
+    options$summary_vars <- c(summary_vars, yearly[setdiff(names(yearly), names(summary_vars))])
+  }
   options
+}
+
+# Header of a sheet of an extracted workbook (slug or directory).
+ssm_sheet_header <- function(workbook, sheet, row = 1L, data_dir = NULL) {
+  dir <- if (file.exists(file.path(workbook, "manifest.json"))) workbook else {
+    file.path(if (is.null(data_dir)) file.path(ssm_project_dir(), "data", "workbooks") else data_dir, workbook)
+  }
+  manifest <- jsonlite::fromJSON(file.path(dir, "manifest.json"), simplifyVector = FALSE)
+  entry <- Filter(function(x) identical(x$name, sheet) || identical(x$codeName, sheet), manifest$sheets)
+  if (length(entry) == 0L) stop("no sheet ", sheet, " in workbook ", workbook)
+  file <- file.path(dir, entry[[1]]$file)
+  width <- max(utils::count.fields(file, sep = ",", quote = "\"", blank.lines.skip = FALSE), na.rm = TRUE)
+  lines <- utils::read.csv(file, header = FALSE, stringsAsFactors = FALSE, colClasses = "character",
+                           na.strings = character(), fill = TRUE, blank.lines.skip = FALSE,
+                           col.names = paste0("V", seq_len(width)), nrows = row)
+  trimws(sub("^'", "", unlist(lines[row, ])))
+}
+
+# Variables of a yearly table: header name -> "Sheet!<column>2".
+ssm_yearly_vars <- function(situations, sheet, data_dir = NULL, exclude = character()) {
+  workbooks <- unique(situations$workbook)
+  headers <- lapply(workbooks, ssm_sheet_header, sheet = sheet, data_dir = data_dir)
+  if (length(unique(headers)) > 1L) {
+    stop("the ", sheet, " sheets of the workbooks of the situations have different columns: ",
+         paste(workbooks, collapse = ", "), "; use one workbook per set of model options")
+  }
+  header <- headers[[1]]
+  letters_of <- function(n) {
+    out <- ""
+    while (n > 0) {
+      r <- (n - 1) %% 26
+      out <- paste0(LETTERS[r + 1], out)
+      n <- (n - 1) %/% 26
+    }
+    out
+  }
+  cols <- which(nzchar(header))
+  name <- make.names(header[cols], unique = TRUE)
+  keep <- !name %in% c(exclude, ssm_key_columns, ssm_text_columns)
+  stats::setNames(vapply(cols[keep], function(k) paste0(sheet, "!", letters_of(k), "2"), ""), name[keep])
 }
 
 ssm_default_summary_vars <- c(
@@ -311,15 +366,9 @@ ssm_default_summary_vars <- c(
 
 ssm_key_columns <- c("sName", "Yr", "Year", "Pyear", "DOY", "Pdoy", "DAP")
 
-# iCrop2: stages (days after sowing) and yearly results of a one-scenario,
-# one-year run, read on row 2 of YearlyO.
-ssm_icrop2_summary_vars <- c(
-  dtBSG = "YearlyO!H2", # days to beginning of seed growth
-  dtTSG = "YearlyO!I2", # days to termination of seed growth
-  dtHAR = "YearlyO!J2", # days to harvest
-  HI = "YearlyO!M2", # harvest index
-  MXLAI = "YearlyO!AF2" # maximum LAI
-)
+# Text columns of the SSM-iCrop2 tables (names of the scenario inputs).
+ssm_text_columns <- c("Location", "Manag", "Soil", "Crop")
+
 
 # Dates of the observations, per situation, for ssm_options(extend_dates = ).
 ssm_obs_dates <- function(obs_list) lapply(obs_list, function(x) x$Date)

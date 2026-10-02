@@ -1,0 +1,39 @@
+{
+  "source": "excel/SSM-iCrop2N/Weather/AGHTOGHE.xls",
+  "slug": "AGHTOGHE",
+  "external": true,
+  "sourceSize": 3294208,
+  "sourceMtime": 1505809338,
+  "macros": [],
+  "activeSheet": "AGHTOGHE",
+  "limits": {
+    "maxRows": 65536,
+    "maxCols": 256
+  },
+  "sheets": [
+    {
+      "name": "AGHTOGHE",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/AGHTOGHE.csv",
+      "rows": 11331,
+      "cols": 30
+    },
+    {
+      "name": "Sheet1",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Sheet1.csv",
+      "rows": 11322,
+      "cols": 9
+    },
+    {
+      "name": "Sheet2",
+      "codeName": null,
+      "codeNameInferred": false,
+      "file": "sheets/Sheet2.csv",
+      "rows": 5965,
+      "cols": 10
+    }
+  ]
+}
