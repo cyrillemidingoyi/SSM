@@ -189,6 +189,54 @@ ssm_param_table_row <- function(workbook, sheet, row, header_row = 4L, row_templ
   )
 }
 
+#' Parameters arranged vertically, with one cultivar per column (iCrop3).
+#' column accepts an Excel letter or a positive column number.
+#' label_column selects the labels for the crop family (A for wheat,
+#' N for legumes, Z for maize in SSM_allcrop_fababean_may2020).
+#' column_template, e.g. "{crop_column}", uses Excel letters supplied by
+#' each situation in the descriptive crop_column field.
+ssm_param_table_column <- function(workbook, sheet = "Crop", column,
+                                   label_column = 1L, column_template = NULL,
+                                   data_dir = file.path(ssm_project_dir(), "data", "workbooks")) {
+  index <- function(x) {
+    if (length(x) != 1L || is.na(x)) stop("expected one Excel column")
+    if (is.character(x) && grepl("^[A-Za-z]+$", x)) {
+      n <- 0
+      for (v in utf8ToInt(toupper(x))) n <- n * 26 + v - 64
+    } else n <- suppressWarnings(as.numeric(x))
+    if (is.na(n) || n < 1 || n != floor(n) || n > 16384) stop("invalid Excel column: ", x)
+    as.integer(n)
+  }
+  letter <- function(n) {
+    out <- ""
+    while (n > 0L) {
+      out <- paste0(LETTERS[(n - 1L) %% 26L + 1L], out)
+      n <- (n - 1L) %/% 26L
+    }
+    out
+  }
+  col <- index(column)
+  labels <- index(label_column)
+  file <- file.path(data_dir, workbook, "sheets", paste0(sheet, ".csv"))
+  width <- max(utils::count.fields(file, sep = ",", quote = "\"", blank.lines.skip = FALSE), na.rm = TRUE)
+  if (max(col, labels) > width) stop("column outside sheet: ", sheet)
+  lines <- utils::read.csv(file, header = FALSE, colClasses = "character",
+    na.strings = character(), fill = TRUE, blank.lines.skip = FALSE,
+    col.names = paste0("V", seq_len(width)))
+  raw <- trimws(lines[[labels]])
+  # Explicit parameter labels prevent row counters and headings being parameters.
+  keep <- grepl("[=:]\\s*$", raw)
+  values <- suppressWarnings(as.numeric(lines[[col]]))
+  keep <- keep & !is.na(values)
+  rows <- which(keep)
+  label <- trimws(sub("[=:]\\s*$", "", raw[rows]))
+  column_ref <- if (is.null(column_template)) letter(col) else column_template
+  data.frame(name = make.names(label, unique = TRUE),
+    reference = paste0(sheet, "!", column_ref, rows), sheet = sheet, label = label,
+    cell = paste0(sheet, "!", letter(col), rows), value = values[rows],
+    stringsAsFactors = FALSE, row.names = NULL)
+}
+
 #' Parameter table for several cultivars of a sheet with one cultivar per row
 #' (SSM-iCrop2 Crop sheet).
 #'
@@ -205,11 +253,20 @@ ssm_param_table_row <- function(workbook, sheet, row, header_row = 4L, row_templ
 #' @param species_params parameters shared by all cultivars; their default
 #'   values must be equal in all cultivar rows.
 #' @param row_template column of the situations giving their cultivar row.
+#'   With layout="column", supply a template of Excel letters, e.g.
+#'   "{crop_column}", and set label_column for the crop family.
+#' @param layout cultivar positions are rows (iCrop2) or columns (iCrop3).
 ssm_cultivar_param_table <- function(workbook, sheet, cultivars, cultivar_params, species_params = character(),
                                      row_template = "{Run!E8}", header_row = 4L,
-                                     data_dir = file.path(ssm_project_dir(), "data", "workbooks")) {
+                                     data_dir = file.path(ssm_project_dir(), "data", "workbooks"),
+                                     layout = c("row", "column"), label_column = 1L) {
+  layout <- match.arg(layout)
   tables <- lapply(names(cultivars), function(cv) {
-    t <- ssm_param_table_row(workbook, sheet, row = cultivars[[cv]], header_row = header_row, data_dir = data_dir)
+    t <- if (layout == "row") {
+      ssm_param_table_row(workbook, sheet, row = cultivars[[cv]], header_row = header_row, data_dir = data_dir)
+    } else {
+      ssm_param_table_column(workbook, sheet, column = cultivars[[cv]], label_column = label_column, data_dir = data_dir)
+    }
     unknown <- setdiff(c(cultivar_params, species_params), t$name)
     if (length(unknown)) stop("unknown parameter(s) in ", sheet, " row ", cultivars[[cv]], ": ", paste(unknown, collapse = ", "))
     t$cultivar <- cv
@@ -228,10 +285,15 @@ ssm_cultivar_param_table <- function(workbook, sheet, cultivars, cultivar_params
     if (length(unique(values)) > 1L) {
       stop("species parameter ", p, " has different values in the cultivar rows: ", paste(values, collapse = ", "))
     }
-    col <- sub("[0-9]+$", "", tables[[1]]$reference[tables[[1]]$name == p])
+    reference <- tables[[1]]$reference[tables[[1]]$name == p]
+    shared_reference <- if (layout == "row") {
+      paste0(sub("[0-9]+$", "", reference), row_template)
+    } else {
+      paste0(sheet, "!", row_template, sub("^.*![A-Z]+", "", reference))
+    }
     rows[[length(rows) + 1]] <- data.frame(
       name = p, parameter = p, cultivar = NA_character_, type = "species",
-      reference = paste0(col, row_template), value = values[1], stringsAsFactors = FALSE
+      reference = shared_reference, value = values[1], stringsAsFactors = FALSE
     )
   }
   out <- do.call(rbind, rows)
