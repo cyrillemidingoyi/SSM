@@ -76,10 +76,18 @@ jobs:
           if [ -f stage/ssm.exe ]; then cp stage/ssm.exe "$D/"; else cp stage/ssm "$D/"; fi
           cp -r data/workbooks "$D/data/workbooks"
           cp README.md "$D/"
+          # ssm-shell opens a terminal whose PATH holds this folder, so the
+          # user types `ssm` without installing anything and without editing
+          # their PATH. On Windows it is a .cmd and not the .ps1 one might
+          # expect, because PowerShell's ExecutionPolicy refuses an unsigned
+          # script downloaded from the internet by default.
           if [ "${{ matrix.rid }}" = win-x64 ]; then
             cp GUIDE_INSTALLATION_ET_SIMULATION_WINDOWS.md "$D/"
+            cp packaging/ssm-shell.cmd "$D/"
             zip -qr "$D.zip" "$D"
           else
+            cp packaging/ssm-shell.sh "$D/"
+            chmod +x "$D/ssm-shell.sh"
             tar czf "$D.tar.gz" "$D"
           fi
           echo "dir=$D" >> "$GITHUB_OUTPUT"
