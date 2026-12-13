@@ -212,6 +212,27 @@ class CliTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 1)
         self.assertIn("--model", proc.stderr)
 
+    def test_parallel_batch_imports_the_same_xlsm_once(self):
+        """Several rows of a plan importing the same .xlsm run at once with a
+        cold cache: each thread needs its own staging directory, and the first
+        published import must not be deleted under the others."""
+        import shutil
+        # Copied out of the repository so the cache is cold (the key is built
+        # from size, mtime and model), with the Climate folder the active
+        # scenario needs.
+        src = ROOT / "excel" / "SSM-iCrop3"
+        source = self.tmp / "concurrent.xlsm"
+        shutil.copy(src / "SSM_allcrop_fababean_may2020.xlsm", source)
+        (self.tmp / "Climate").mkdir(exist_ok=True)
+        shutil.copy(src / "Climate" / "Rabat2014-2015.xlsx", self.tmp / "Climate")
+        rows = "\n".join(f"r{i},{source},1" for i in range(8))
+        plan = self.write_plan(f"id,workbook,Run!B6\n{rows}\n")
+        proc = ssm("batch", str(plan), "--model", "SSM_allcrop_fababean_may2020",
+                   "--table", "DailyO", "--parallel", "8", "--out", str(self.out("concurrent")))
+        self.assertOk(proc)
+        status = read_csv(self.out("concurrent") / "status.csv")
+        self.assertEqual([r["status"] for r in status], ["ok"] * 8, proc.stderr)
+
     def test_missing_xlsm_reports_the_path(self):
         """A workbook path that does not exist is reported as a missing file,
         not as an unknown slug: the slug wording sent users looking at --model."""
