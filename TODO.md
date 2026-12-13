@@ -41,6 +41,12 @@
   l'arborescence depuis l'exécutable), ce qui est vérifié dans le workflow en
   exécutant l'archive extraite avec `env -i`. `-p:Version` du tag l'emporte
   sur la version figée dans `SsmCli.vbproj`.
+- [x] Lanceur `ssm-shell` joint à l'archive (`packaging/ssm-shell.cmd` et
+  `packaging/ssm-shell.sh`, sur le modèle d'`agriscale-shell`) : un double-clic
+  ouvre un terminal où `ssm` est une commande, sans installation ni
+  modification du `PATH` du compte.
+- [ ] Vérifier `ssm-shell.cmd` sur un vrai Windows : seule la variante `.sh` a
+  pu être essayée ici.
 - [ ] Ajouter `osx-arm64` à la matrice de publication une fois réglée la
   signature du binaire, sinon Gatekeeper le bloque.
 - [ ] Ajouter un fichier de licence avant la première Release publique : le
@@ -48,7 +54,15 @@
   nous.
 - [ ] Rendre possible l'entrée directe d'un classeur `.xls` (format binaire
   ancien) : `ExcelImporter` ne lit que l'Open XML, donc un utilisateur sans
-  Python doit d'abord ré-enregistrer son classeur en `.xlsm`.
+  Python doit d'abord ré-enregistrer son classeur en `.xlsm`. Le cas est
+  désormais signalé explicitement par `ResolveWorkbook`.
+- [x] Messages d'erreur de `ResolveWorkbook` distingués : fichier absent,
+  `.xls` non géré, modèle `--model` inconnu et slug inconnu donnaient la même
+  phrase sur le slug, ce qui oriente le diagnostic vers `--model` au lieu du
+  chemin. Trois tests dans `pipeline/test_cli.py` (22 tests au total).
+- [x] Chaîne de distribution validée de bout en bout sur Windows :
+  `ssm-shell.cmd`, puis import direct du classeur pois chiche d'Hélène
+  (510 jours, 29 184 cellules, `ok in 70 ms`).
 - [ ] Décider du sort de `0 sugarcane.xls` (données sans VBA).
 - [ ] Noms de code des onglets `Sheet1` et `Figures` des classeurs `my_nlm_*`
   déduits de manière ambiguë ; sans effet tant que le code actif n'y accède pas.

@@ -187,10 +187,20 @@ Exit codes: 0 success, 1 usage or input error, 2 VBA run-time error."
 
     Private Function ResolveWorkbook(spec As String, o As Options) As String
         If String.IsNullOrWhiteSpace(spec) Then Throw New CliException("empty workbook")
-        If File.Exists(spec) AndAlso {".xlsx", ".xlsm"}.Contains(Path.GetExtension(spec).ToLowerInvariant()) Then
+        ' A spec that looks like a workbook file is answered as such: reporting
+        ' a missing or legacy file as an unknown slug sends the user looking at
+        ' --model instead of at the path.
+        Dim ext = Path.GetExtension(spec).ToLowerInvariant()
+        If Not Directory.Exists(spec) AndAlso {".xlsx", ".xlsm", ".xls"}.Contains(ext) Then
+            If Not File.Exists(spec) Then
+                Throw New CliException($"no such file: '{spec}' (looked in {Directory.GetCurrentDirectory()})")
+            End If
+            If ext = ".xls" Then
+                Throw New CliException($"'{spec}': the legacy .xls format is not read directly, only .xlsx and .xlsm; re-save the workbook as .xlsm in Excel or LibreOffice")
+            End If
             If String.IsNullOrWhiteSpace(o.Model) Then Throw New CliException("an .xlsx/.xlsm input requires --model SLUG")
             If Not Converted.MacroRegistry.Macros.Any(Function(m) m.Slug = o.Model) Then
-                Throw New CliException($"unknown converted model '{o.Model}'")
+                Throw New CliException($"unknown converted model '{o.Model}' (the converted models are listed by 'ssm list')")
             End If
             Return ExcelImporter.Import(spec, o.Model)
         End If
