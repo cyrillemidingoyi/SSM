@@ -17,3 +17,7 @@ __pycache__/
 
 # Calibration outputs
 calibration/results/
+excel/SSM-iCrop3/SSM_allcrop_all_legumes_oct26_Chickpea.xlsm
+excel/SSM-iCrop3/Climate/Muncheberg2021-2024.xlsx
+users/
+users/

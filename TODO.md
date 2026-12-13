@@ -12,6 +12,8 @@
 - [x] Conversion VBA → VB.NET avec GoSub, Variant et erreurs VBA
   (`pipeline/convert_vba.py`).
 - [x] CLI `ssm list` / `ssm run` avec `--set` et `run.json`.
+- [x] Entrée directe `.xlsx`/`.xlsm` avec `--model`, cache traçable et
+  extraction des météos du dossier `Climate/`, sans exécution du VBA.
 - [x] Mode lot `ssm batch` (plan CSV, parallèle, `status.csv`), sortie limitée
   `--vars`, paramètres nommés `Feuille:NOM` et commande `ssm params`.
 - [x] Plan d'exemple `examples/plan_nlm_layer.csv` et tests du CLI
@@ -29,8 +31,24 @@
   procédures avec plusieurs graines et compter la fréquence de chaque
   décision.
 - [x] Régression cellule par cellule contre Excel (`pipeline/regression.py`).
-- [ ] Ajouter une intégration continue (build + `ssm --help` + régression, qui
-  ne demande pas Excel) une fois le dépôt Git créé.
+- [x] Intégration continue (`.github/workflows/ci.yml`) : build, `ssm --help`,
+  régression et tests du CLI sur Ubuntu, sans Excel ni Windows, la comparaison
+  lisant les valeurs mises en cache dans `data/workbooks`.
+- [x] Archive de distribution publiée en Release GitHub sur un tag `v*`
+  (`.github/workflows/release.yml`) : exécutable autonome, `data/workbooks`,
+  README et guide Windows, `SHA256SUMS.txt`. L'archive se suffit à elle-même
+  (ni .NET, ni Excel, ni Python, ni `SSM_DATA` : `DataDirectory` remonte
+  l'arborescence depuis l'exécutable), ce qui est vérifié dans le workflow en
+  exécutant l'archive extraite avec `env -i`. `-p:Version` du tag l'emporte
+  sur la version figée dans `SsmCli.vbproj`.
+- [ ] Ajouter `osx-arm64` à la matrice de publication une fois réglée la
+  signature du binaire, sinon Gatekeeper le bloque.
+- [ ] Ajouter un fichier de licence avant la première Release publique : le
+  dépôt n'en a aucun alors que les classeurs Excel d'origine ne sont pas de
+  nous.
+- [ ] Rendre possible l'entrée directe d'un classeur `.xls` (format binaire
+  ancien) : `ExcelImporter` ne lit que l'Open XML, donc un utilisateur sans
+  Python doit d'abord ré-enregistrer son classeur en `.xlsm`.
 - [ ] Décider du sort de `0 sugarcane.xls` (données sans VBA).
 - [ ] Noms de code des onglets `Sheet1` et `Figures` des classeurs `my_nlm_*`
   déduits de manière ambiguë ; sans effet tant que le code actif n'y accède pas.
