@@ -156,7 +156,8 @@ classeur, par exemple `ssm run chemin/vers/classeur`, fonctionne toujours.
 
 ### Linux
 
-Avec le runtime .NET 9 installé :
+Avec le runtime .NET 9 ou plus récent installé (le projet utilise
+`RollForward=LatestMajor`, donc un runtime majeur plus récent suffit) :
 
 ```bash
 cd ~/projects/SSM
@@ -191,7 +192,8 @@ echo 'export SSM_DATA="$HOME/ssm-data/workbooks"' >> ~/.bashrc
 
 Dans PowerShell, depuis une copie du dépôt, par exemple `C:\projets\SSM`.
 
-Avec le runtime .NET 9 installé :
+Avec le runtime .NET 9 ou plus récent installé (le projet utilise
+`RollForward=LatestMajor`, donc un runtime majeur plus récent suffit) :
 
 ```powershell
 cd C:\projets\SSM
@@ -234,6 +236,28 @@ indiquer les données :
   donnent les mêmes résultats que sous Linux. La version autonome n'a pas pu
   être essayée sur un Windows sans .NET.
 
+### Publier une version pour les utilisateurs
+
+Les archives de distribution sont construites par GitHub Actions
+(`.github/workflows/release.yml`), jamais à la main :
+
+```bash
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+Le workflow refait le build, la régression et les tests du CLI, puis publie
+une Release contenant `ssm-<version>-linux-x64.tar.gz`,
+`ssm-<version>-win-x64.zip` et `SHA256SUMS.txt`. Chaque archive contient
+l'exécutable autonome, `data/workbooks`, le README et, pour Windows, le guide
+d'installation. Elle se suffit à elle-même : l'utilisateur n'installe ni .NET,
+ni Excel, ni Python, et n'a pas à définir `SSM_DATA`, puisque `ssm` trouve
+`data/workbooks` à côté de lui. Le numéro du tag devient celui de
+`ssm --version`.
+
+Pour essayer le workflow sans créer de tag, le lancer à la main depuis l'onglet
+Actions (`workflow_dispatch`) en saisissant la version.
+
 ## Exécuter
 
 ```bash
@@ -243,6 +267,27 @@ ssm run SSM_nlm_layer
 ssm run SSM_nlm_layer --set Crops:PLAPOW=2.3 --set 'Run!B9=250' --vars LAI,WTOP,WGRN
 ssm batch plan.csv --vars LAI,WGRN --out runs/calib
 ```
+
+### Utiliser de nouvelles données dans un modèle existant
+
+Un classeur Open XML (`.xlsx` ou `.xlsm`) dont les feuilles contiennent de
+nouvelles données peut être lancé avec un modèle déjà converti :
+
+```bash
+ssm run SSM_allcrop_all_legumes_oct26_Chickpea.xlsm \
+  --model SSM_allcrop_fababean_may2020 --table DailyO --out results/chickpea
+```
+
+Le classeur est lu sans exécuter son VBA. Ses feuilles et les classeurs du
+sous-dossier voisin `Climate/` (casse ignorée, par exemple `climate/`) sont extraits dans le cache utilisateur. La clé
+du cache inclut les chemins, tailles et dates de modification des entrées ; une
+modification du classeur ou de la météo provoque donc une nouvelle extraction.
+Le chemin du cache et le modèle choisi sont affichés lors de la première
+importation et conservés dans les manifestes et `run.json`.
+
+`--model` est obligatoire pour un fichier Excel : il rend explicite le moteur
+scientifique utilisé. Les slugs et dossiers extraits existants restent
+compatibles et ne demandent pas cette option.
 
 - `<workbook>` est un slug ou un répertoire de classeur extrait. Les slugs sont
   cherchés dans `--data`, puis `$SSM_DATA`, puis le premier `data/workbooks`

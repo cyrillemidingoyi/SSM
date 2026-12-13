@@ -1,0 +1,37 @@
+# Build and regression on every push and pull request.
+#
+# Same checks as the release workflow's verify job: the cell-by-cell comparison
+# reads the Excel results cached in data/workbooks, so it needs neither Excel
+# nor Windows. Steps 1 and 2 of pipeline/sync.sh (extraction from the .xls
+# workbooks and VBA conversion) are not replayed here: their output is
+# committed, and re-running them is only needed when a workbook changes.
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+    tags-ignore: ["v*"] # tags are covered by release.yml
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r pipeline/requirements.txt
+      - run: dotnet build SsmCli/SsmCli.vbproj -c Release --nologo
+      - run: dotnet run --project SsmCli/SsmCli.vbproj -c Release --no-build -- --help
+      - run: python pipeline/regression.py --no-build
+      - run: python pipeline/test_cli.py --no-build
+      - name: Regression output on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-runs
+          path: runs/regression

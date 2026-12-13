@@ -28,8 +28,8 @@ Usage:
   ssm batch <plan.csv|-> [options]
   ssm --help | --version
 
-<workbook> is a workbook directory produced by pipeline/xls_extract.py
-(manifest.json + sheets/*.csv) or its slug, looked up in the data directory.
+<workbook> is an extracted workbook directory, a known slug, or an .xlsx/.xlsm
+file. Direct Excel input requires --model and is cached; its VBA is never run.
 
 Cell references (--set, plan columns):
   Sheet!A1     a cell; Sheet is a tab name (Crops) or a VBA code name (Sheet5)
@@ -39,6 +39,7 @@ Cell references (--set, plan columns):
   (unquoted, Bash answers 'event not found').
 
 Options for run:
+  --model SLUG          converted model used for an .xlsx/.xlsm input file
   --macro NAME          macro to run (default: the only macro of the workbook)
   --out DIR             output directory (default: output/<slug>)
   --set REF=VALUE       set an input cell before running (repeatable)
@@ -103,7 +104,8 @@ Exit codes: 0 success, 1 usage or input error, 2 VBA run-time error."
             Console.Error.WriteLine($"error: {ex.Message}")
             Console.Error.WriteLine("Run 'ssm --help' for usage.")
             Return ExitUsage
-        Catch ex As Exception When TypeOf ex Is IOException OrElse TypeOf ex Is JsonException OrElse TypeOf ex Is UnauthorizedAccessException
+        Catch ex As Exception When TypeOf ex Is IOException OrElse TypeOf ex Is InvalidDataException OrElse
+                                   TypeOf ex Is JsonException OrElse TypeOf ex Is UnauthorizedAccessException
             Console.Error.WriteLine($"error: {ex.Message}")
             Return ExitUsage
         End Try
@@ -113,6 +115,7 @@ Exit codes: 0 success, 1 usage or input error, 2 VBA run-time error."
         Public ReadOnly Positional As New List(Of String)()
         Public ReadOnly Sets As New List(Of String)()
         Public Macro As String
+        Public Model As String
         Public Out As String
         Public ActiveSheet As String
         Public Data As String
@@ -137,6 +140,7 @@ Exit codes: 0 success, 1 usage or input error, 2 VBA run-time error."
         While i < args.Length
             Select Case args(i)
                 Case "--macro" : o.Macro = value("--macro")
+                Case "--model" : o.Model = value("--model")
                 Case "--out" : o.Out = value("--out")
                 Case "--set" : o.Sets.Add(value("--set"))
                 Case "--active-sheet" : o.ActiveSheet = value("--active-sheet")
@@ -183,6 +187,13 @@ Exit codes: 0 success, 1 usage or input error, 2 VBA run-time error."
 
     Private Function ResolveWorkbook(spec As String, o As Options) As String
         If String.IsNullOrWhiteSpace(spec) Then Throw New CliException("empty workbook")
+        If File.Exists(spec) AndAlso {".xlsx", ".xlsm"}.Contains(Path.GetExtension(spec).ToLowerInvariant()) Then
+            If String.IsNullOrWhiteSpace(o.Model) Then Throw New CliException("an .xlsx/.xlsm input requires --model SLUG")
+            If Not Converted.MacroRegistry.Macros.Any(Function(m) m.Slug = o.Model) Then
+                Throw New CliException($"unknown converted model '{o.Model}'")
+            End If
+            Return ExcelImporter.Import(spec, o.Model)
+        End If
         If File.Exists(Path.Combine(spec, "manifest.json")) Then Return spec
         Dim candidate = Path.Combine(DataDirectory(o), spec)
         If File.Exists(Path.Combine(candidate, "manifest.json")) Then Return candidate
@@ -202,6 +213,19 @@ Exit codes: 0 success, 1 usage or input error, 2 VBA run-time error."
         End If
         If candidates.Count = 1 Then Return candidates(0)
         Throw New CliException($"workbook '{book.Slug}' has several macros, choose one with --macro: {String.Join(", ", candidates.Select(Function(m) m.Name))}")
+    End Function
+
+    Private Function FindMacroForRun(book As Workbook, name As String, model As String) As MacroInfo
+        If String.IsNullOrWhiteSpace(model) Then Return FindMacro(book, name)
+        Dim candidates = Converted.MacroRegistry.Macros.Where(Function(m) m.Slug = model).ToList()
+        If candidates.Count = 0 Then Throw New CliException($"unknown converted model '{model}'")
+        If name Is Nothing AndAlso candidates.Count = 1 Then Return candidates(0)
+        Dim selected = candidates.FirstOrDefault(Function(m) name IsNot Nothing AndAlso
+            (String.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase) OrElse
+             String.Equals(m.ModuleName & "." & m.Name, name, StringComparison.OrdinalIgnoreCase)))
+        If selected IsNot Nothing Then Return selected
+        If name Is Nothing Then Throw New CliException($"model '{model}' has several macros, choose one with --macro")
+        Throw New CliException($"model '{model}' has no macro '{name}'")
     End Function
 
     ' ---------------------------------------------------------------------- list / params
@@ -244,7 +268,7 @@ Exit codes: 0 success, 1 usage or input error, 2 VBA run-time error."
         If o.Positional.Count <> 1 Then Throw New CliException("run expects exactly one workbook")
         Dim dir = ResolveWorkbook(o.Positional(0), o)
         Dim book = Workbook.Load(dir)
-        Dim macro = FindMacro(book, o.Macro)
+        Dim macro = FindMacroForRun(book, o.Macro, o.Model)
 
         If o.ActiveSheet IsNot Nothing Then book.ActiveSheet = CellReferences.FindSheet(book, o.ActiveSheet)
         For Each assignment In o.Sets
@@ -264,6 +288,10 @@ Exit codes: 0 success, 1 usage or input error, 2 VBA run-time error."
         Dim table As OutputTable = Nothing
         Try
             table = OutputTable.Find(book, o.Table)
+        Catch ex As CliException When failure IsNot Nothing
+            ' Preserve and report the original VBA error. A requested output
+            ' table is commonly empty precisely because the simulation failed.
+            table = Nothing
         Catch ex As CliException When o.Table IsNot Nothing AndAlso failure Is Nothing
             ' The simulation ran: keep its results and say why there is no daily.csv.
             Console.Error.WriteLine($"warning: {ex.Message}; daily.csv not written")
@@ -347,6 +375,7 @@ Exit codes: 0 success, 1 usage or input error, 2 VBA run-time error."
 
     Private Sub WriteRunLog(book As Workbook, macro As MacroInfo, inputDir As String, o As Options,
                             failure As VbaRuntimeError, elapsed As TimeSpan, file As String)
+        Dim inputManifest = JsonNode.Parse(System.IO.File.ReadAllText(Path.Combine(inputDir, "manifest.json"))).AsObject()
         Dim sheets As New JsonObject()
         For Each ws In book.Sheets.Where(Function(s) s.IsModified)
             Dim cells As New JsonArray()
@@ -365,8 +394,11 @@ Exit codes: 0 success, 1 usage or input error, 2 VBA run-time error."
         Next
         Dim log As New JsonObject From {
             {"slug", book.Slug},
+            {"model", macro.Slug},
             {"macro", macro.ModuleName & "." & macro.Name},
             {"input", Path.GetFullPath(inputDir)},
+            {"source", inputManifest("source")?.DeepClone()},
+            {"importer", inputManifest("importer")?.DeepClone()},
             {"set", sets},
             {"status", If(failure Is Nothing, "ok", "error")},
             {"error", If(failure Is Nothing, Nothing, New JsonObject From {{"number", failure.Number}, {"message", failure.Message}})},

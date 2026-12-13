@@ -194,6 +194,24 @@ class CliTest(unittest.TestCase):
         summary = read_csv(self.out("tu") / "summary.csv")
         self.assertEqual(summary[0]["label"], "CTT, time-step = 24 h")
 
+    def test_xlsm_uses_existing_converted_model(self):
+        source = ROOT / "excel" / "SSM-iCrop3" / "SSM_allcrop_fababean_may2020.xlsm"
+        proc = ssm("run", str(source), "--model", "SSM_allcrop_fababean_may2020",
+                   "--table", "DailyO", "--vars", "WGRN", "--out", str(self.out("xlsm")),
+                   "--no-workbook", "--quiet")
+        self.assertOk(proc)
+        self.assertGreater(len(read_csv(self.out("xlsm") / "daily.csv")), 100)
+        log = (self.out("xlsm") / "run.json").read_text(encoding="utf-8")
+        self.assertIn("SSM_allcrop_fababean_may2020", log)
+        self.assertIn(str(source), log)
+        self.assertIn("ssm-openxml-v1", log)
+
+    def test_xlsm_requires_model(self):
+        source = ROOT / "excel" / "SSM-iCrop3" / "SSM_allcrop_fababean_may2020.xlsm"
+        proc = ssm("run", str(source), "--out", str(self.out("missing-model")))
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("--model", proc.stderr)
+
     # ------------------------------------------------------------------ SSM-iCrop2 (external weather workbooks)
 
     def test_icrop2_scenarios_and_weather_files(self):
@@ -214,6 +232,14 @@ class CliTest(unittest.TestCase):
         self.assertEqual(missing.returncode, 2)
         self.assertIn("1004", missing.stderr)
         self.assertIn("nope.xlsx", missing.stderr)
+
+    def test_vba_error_is_not_hidden_by_empty_requested_table(self):
+        proc = ssm("run", "SSM-iCrop2_2023_2_20", "--set", r"Location!E5=D:\Weather\nope.xlsx",
+                   "--set", "Run!B6=1", "--table", "DailyO", "--out", str(self.out("missing")),
+                   "--no-workbook", "--quiet")
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("nope.xlsx", proc.stderr)
+        self.assertNotIn("wrote nothing", proc.stderr)
 
 
 def read_csv_from_row(path: Path, header_row: int) -> list[dict[str, str]]:

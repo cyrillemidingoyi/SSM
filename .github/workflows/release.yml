@@ -1,0 +1,123 @@
+# Build, verify and publish the SSM command-line port as a GitHub Release.
+#
+#   git tag v1.0.1 && git push origin v1.0.1
+#
+# Each archive holds the self-contained executable and data/workbooks, so it
+# runs without .NET, Excel, Python or any SSM_DATA setting: Program.vb walks up
+# from the executable's directory looking for data/workbooks.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "version without the leading v, e.g. 1.0.1"
+        required: true
+
+permissions:
+  contents: write # required to create the Release
+
+jobs:
+  # No archive is built unless the converted models still match the Excel
+  # results. The comparison uses the values cached in data/workbooks, so it
+  # needs neither Excel nor Windows.
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r pipeline/requirements.txt
+      - run: dotnet build SsmCli/SsmCli.vbproj -c Release --nologo
+      - run: dotnet run --project SsmCli/SsmCli.vbproj -c Release --no-build -- --help
+      - run: python pipeline/regression.py --no-build
+      - run: python pipeline/test_cli.py --no-build
+
+  package:
+    needs: verify
+    runs-on: ubuntu-latest # cross-publishes every RID
+    strategy:
+      matrix:
+        # osx-arm64 cross-publishes fine but the binary is unsigned, so
+        # Gatekeeper blocks it. Add it once signing is sorted out.
+        rid: [linux-x64, win-x64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Resolve the version
+        id: v
+        run: |
+          V="${{ inputs.version }}"
+          [ -z "$V" ] && V="${GITHUB_REF_NAME#v}"
+          echo "n=$V" >> "$GITHUB_OUTPUT"
+
+      # -p:Version overrides the value fixed in SsmCli.vbproj, so
+      # `ssm --version` reports the tag.
+      - name: Publish the self-contained executable
+        run: |
+          dotnet publish SsmCli/SsmCli.vbproj -c Release -r ${{ matrix.rid }} \
+            --self-contained true -p:PublishSingleFile=true -p:DebugType=none \
+            -p:Version=${{ steps.v.outputs.n }} -o stage
+
+      - name: Assemble the archive
+        id: pkg
+        run: |
+          D="ssm-${{ steps.v.outputs.n }}-${{ matrix.rid }}"
+          mkdir -p "$D/data"
+          if [ -f stage/ssm.exe ]; then cp stage/ssm.exe "$D/"; else cp stage/ssm "$D/"; fi
+          cp -r data/workbooks "$D/data/workbooks"
+          cp README.md "$D/"
+          if [ "${{ matrix.rid }}" = win-x64 ]; then
+            cp GUIDE_INSTALLATION_ET_SIMULATION_WINDOWS.md "$D/"
+            zip -qr "$D.zip" "$D"
+          else
+            tar czf "$D.tar.gz" "$D"
+          fi
+          echo "dir=$D" >> "$GITHUB_OUTPUT"
+
+      # Unpacks the published archive and runs it with an emptied environment,
+      # so nothing from the runner's .NET install can be picked up. This is the
+      # check a user without .NET actually performs.
+      - name: Run the Linux archive end to end
+        if: matrix.rid == 'linux-x64'
+        run: |
+          D="${{ steps.pkg.outputs.dir }}"
+          tar xzf "$D.tar.gz" -C /tmp
+          cd /tmp
+          env -i PATH=/usr/bin:/bin "/tmp/$D/ssm" --version
+          env -i PATH=/usr/bin:/bin "/tmp/$D/ssm" list
+          env -i PATH=/usr/bin:/bin "/tmp/$D/ssm" run SSM_nlm_layer --quiet
+          test -s /tmp/output/SSM_nlm_layer/daily.csv
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.rid }}
+          path: |
+            *.tar.gz
+            *.zip
+
+  release:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      # The Windows guide asks the user to check this sum before running the
+      # executable; computing it here makes it verifiable.
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
