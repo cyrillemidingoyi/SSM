@@ -212,6 +212,31 @@ class CliTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 1)
         self.assertIn("--model", proc.stderr)
 
+    def test_missing_xlsm_reports_the_path(self):
+        """A workbook path that does not exist is reported as a missing file,
+        not as an unknown slug: the slug wording sent users looking at --model."""
+        proc = ssm("run", "no_such_book.xlsm", "--model", "SSM_allcrop_fababean_may2020",
+                   "--out", str(self.out("no-file")))
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("no such file", proc.stderr)
+        self.assertNotIn("known slug", proc.stderr)
+
+    def test_legacy_xls_is_refused_explicitly(self):
+        source = ROOT / "excel" / "9 SSM_nlm_layer.xls"
+        proc = ssm("run", str(source), "--model", "SSM_nlm_layer",
+                   "--out", str(self.out("legacy-xls")))
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn(".xls", proc.stderr)
+        self.assertIn(".xlsm", proc.stderr)
+        self.assertNotIn("known slug", proc.stderr)
+
+    def test_unknown_model_is_named(self):
+        source = ROOT / "excel" / "SSM-iCrop3" / "SSM_allcrop_fababean_may2020.xlsm"
+        proc = ssm("run", str(source), "--model", "pas_un_modele",
+                   "--out", str(self.out("bad-model")))
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("pas_un_modele", proc.stderr)
+
     # ------------------------------------------------------------------ SSM-iCrop2 (external weather workbooks)
 
     def test_icrop2_scenarios_and_weather_files(self):
