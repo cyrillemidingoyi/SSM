@@ -258,6 +258,23 @@ ni Excel, ni Python, et n'a pas à définir `SSM_DATA`, puisque `ssm` trouve
 Pour essayer le workflow sans créer de tag, le lancer à la main depuis l'onglet
 Actions (`workflow_dispatch`) en saisissant la version.
 
+### Ce que l'utilisateur fait de l'archive
+
+L'archive contient un lanceur `ssm-shell` (`packaging/ssm-shell.cmd` sous
+Windows, `packaging/ssm-shell.sh` ailleurs). Un double-clic ouvre un terminal
+dans lequel `ssm` est une commande : le lanceur met son propre dossier en tête
+du `PATH` de cette fenêtre, et se place dans le dossier personnel de
+l'utilisateur. Rien n'est installé, rien n'est modifié hors de cette fenêtre,
+et il n'y a rien à désinstaller.
+
+C'est la voie recommandée : elle évite de taper le chemin complet de
+`ssm.exe` et de modifier le `PATH` du compte. Le `PATH` permanent décrit dans
+le guide Windows reste utile pour un poste de travail régulier.
+
+Un double-clic sur `ssm.exe` lui-même n'est pas utile : `ssm` est un programme
+en ligne de commande, il affiche son aide et se termine, donc la fenêtre se
+referme aussitôt.
+
 ## Exécuter
 
 ```bash
