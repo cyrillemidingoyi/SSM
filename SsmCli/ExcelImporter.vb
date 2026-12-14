@@ -36,8 +36,11 @@ Public Module ExcelImporter
         Dim target = Path.Combine(root, "ssm", "imports", Path.GetFileNameWithoutExtension(source) & "-" & key)
         If File.Exists(Path.Combine(target, "manifest.json")) Then Return target
 
-        Dim staging = target & ".tmp-" & Environment.ProcessId.ToString(CultureInfo.InvariantCulture)
-        If Directory.Exists(staging) Then Directory.Delete(staging, True)
+        ' One staging directory per caller, not per process: a batch imports the
+        ' same workbook from several threads at once, and a name shared by all of
+        ' them had every thread extracting into the directory the winner was
+        ' moving away (input_error "Could not find a part of the path ...").
+        Dim staging = target & ".tmp-" & Guid.NewGuid().ToString("n").Substring(0, 12)
         Directory.CreateDirectory(staging)
         Dim externals As New JsonArray()
         Try
@@ -58,8 +61,19 @@ Public Module ExcelImporter
             manifest("externalWorkbooks") = externals.DeepClone()
             File.WriteAllText(manifestPath, manifest.ToJsonString(New JsonSerializerOptions With {.WriteIndented = True}) & vbLf)
             Directory.CreateDirectory(Path.GetDirectoryName(target))
-            If Directory.Exists(target) Then Directory.Delete(target, True)
-            Directory.Move(staging, target)
+            ' A leftover without a manifest is an interrupted import: replace it.
+            ' A complete one was published by another thread or process while we
+            ' were extracting the same inputs, so keep theirs and drop ours --
+            ' deleting it would pull the directory from under its readers.
+            If Directory.Exists(target) AndAlso Not File.Exists(Path.Combine(target, "manifest.json")) Then
+                Directory.Delete(target, True)
+            End If
+            Try
+                Directory.Move(staging, target)
+            Catch ex As IOException When File.Exists(Path.Combine(target, "manifest.json"))
+                Directory.Delete(staging, True)
+                Return target
+            End Try
         Catch
             If Directory.Exists(staging) Then Directory.Delete(staging, True)
             Throw

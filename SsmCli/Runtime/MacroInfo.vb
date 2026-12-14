@@ -23,7 +23,7 @@ Namespace Vba
         End Sub
 
         Public Overrides Function ToString() As String
-            Return $"{Slug}: {ModuleName}.{Name}"
+            Return $"slug {Slug}: {ModuleName}.{Name}"
         End Function
 
     End Class
